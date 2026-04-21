@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'is_admin',
     ];
 
     /**
@@ -49,5 +51,65 @@ class User extends Authenticatable
     public function employee()
     {
         return $this->hasOne(Employee::class, 'email', 'email');
+    }
+
+    // ============================================
+    // ROLE HELPER METHODS
+    // ============================================
+    
+    /**
+     * Super Admin: Akses penuh sistem, konfigurasi, user management
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    /**
+     * Admin (HR): Operasional harian - karyawan, payroll, rekrutmen, cuti, absensi
+     */
+    public function isHRAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * User (Karyawan): Self-service - absen, profil, cuti, slip gaji
+     */
+    public function isEmployee(): bool
+    {
+        return $this->role === 'user';
+    }
+
+    /**
+     * Check if user has admin privileges (Super Admin or HR Admin)
+     */
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Can manage system configuration (Super Admin only)
+     */
+    public function canManageSystem(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    /**
+     * Can manage HR operations (Admin & Super Admin)
+     */
+    public function canManageHR(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Can view own data and self-service features (all roles)
+     */
+    public function canViewOwnData(): bool
+    {
+        return true;
     }
 }

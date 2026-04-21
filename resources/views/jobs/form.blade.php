@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('header')
-{{ isset($job) ? 'Edit Lowongan Kerja' : 'Tambah Lowongan Kerja' }}
+{{ isset($job) ? 'Ubah Lowongan Kerja' : 'Tambah Lowongan Kerja' }}
 @endsection
 
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
-    <form action="{{ isset($job) ? secure_url(route('jobs.update', $job)) : secure_url(route('jobs.store')) }}" method="POST">
+    <form action="{{ isset($job) ? route('jobs.update', $job) : route('jobs.store') }}" method="POST">
         @csrf
         @if(isset($job))
         @method('PUT')
@@ -101,7 +101,7 @@
                 </div>
             </div>
 
-            <!-- Salary and Schedule -->
+            <!-- Gaji and Schedule -->
             <div class="mt-6 border-b border-gray-200 pb-6">
                 <h3 class="text-lg font-medium text-gray-900">Gaji dan Jadwal</h3>
                 <p class="mt-1 text-sm text-gray-500">Masukkan informasi gaji dan jadwal pekerjaan.</p>
@@ -156,8 +156,8 @@
                 <h3 class="text-lg font-medium text-gray-900">Status Lowongan</h3>
                 <div class="mt-4">
                     <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                        @foreach(['active' => 'Aktif', 'inactive' => 'Tidak Aktif'] as $value => $label)
-                        <option value="{{ $value }}" {{ old('status', $job->status ?? 'active') == $value ? 'selected' : '' }}>
+                        @foreach(['aktif' => 'Aktif', 'tidak_aktif' => 'Tidak Aktif'] as $value => $label)
+                        <option value="{{ $value }}" {{ old('status', $job->status ?? 'aktif') == $value ? 'selected' : '' }}>
                             {{ $label }}
                         </option>
                         @endforeach

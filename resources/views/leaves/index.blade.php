@@ -22,7 +22,7 @@ Daftar Pengajuan Cuti
 
         <!-- Filters -->
         <div class="mt-6">
-            <form action="{{ secure_url(route('leaves.index')) }}" method="GET" class="grid grid-cols-1 gap-y-6 sm:grid-cols-3 sm:gap-x-4">
+            <form action="{{ route('leaves.index') }}" method="GET" class="grid grid-cols-1 gap-y-6 sm:grid-cols-3 sm:gap-x-4">
                 <div>
                     <label for="search" class="block text-sm font-medium text-gray-700">Cari</label>
                     <div class="mt-1">
@@ -34,7 +34,7 @@ Daftar Pengajuan Cuti
                     <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
                     <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                         <option value="">Semua Status</option>
-                        @foreach(['pending' => 'Pending', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $value => $label)
+                        @foreach(['tertunda' => 'Tertunda', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak'] as $value => $label)
                         <option value="{{ $value }}" {{ request('status') == $value ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -52,7 +52,7 @@ Daftar Pengajuan Cuti
             </form>
         </div>
 
-        <!-- Leave Requests Table -->
+        <!-- Cuti Requests Table -->
         <div class="mt-6">
             <div class="flex flex-col">
                 <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -66,7 +66,7 @@ Daftar Pengajuan Cuti
                                     <th scope="col" class="py-3.5 px-3 text-left text-sm font-semibold text-gray-900">Durasi</th>
                                     <th scope="col" class="py-3.5 px-3 text-left text-sm font-semibold text-gray-900">Status</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6 md:pr-0">
-                                        <span class="sr-only">Actions</span>
+                                        <span class="sr-only">Aksi</span>
                                     </th>
                                 </tr>
                             </thead>
@@ -101,14 +101,14 @@ Daftar Pengajuan Cuti
                                     <td class="whitespace-nowrap py-4 px-3 text-sm">
                                         @php
                                         $statusClasses = [
-                                        'pending' => 'bg-yellow-100 text-yellow-800',
-                                        'approved' => 'bg-green-100 text-green-800',
-                                        'rejected' => 'bg-red-100 text-red-800',
+                                        'tertunda' => 'bg-yellow-100 text-yellow-800',
+                                        'disetujui' => 'bg-green-100 text-green-800',
+                                        'ditolak' => 'bg-red-100 text-red-800',
                                         ];
                                         $statusLabels = [
-                                        'pending' => 'Pending',
-                                        'approved' => 'Disetujui',
-                                        'rejected' => 'Ditolak',
+                                        'tertunda' => 'Tertunda',
+                                        'disetujui' => 'Disetujui',
+                                        'ditolak' => 'Ditolak',
                                         ];
                                         @endphp
                                         <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $statusClasses[$leave->status] }}">

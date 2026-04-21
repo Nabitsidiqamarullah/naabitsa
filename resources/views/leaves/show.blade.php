@@ -21,16 +21,16 @@ Detail Pengajuan Cuti
                 </h2>
             </div>
             <div class="mt-4 flex space-x-3 md:mt-0">
-                @if($leave->status === 'pending' && (auth()->user()->is_admin || auth()->id() == $leave->employee_id))
+                @if($leave->status === 'tertunda' && (auth()->user()->isAdmin() || auth()->id() == $leave->employee_id))
                     <a href="{{ route('leaves.edit', $leave) }}" class="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                         <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                         </svg>
-                        Edit
+                        Ubah
                     </a>
                 @endif
-                @if($leave->status === 'pending' && (auth()->user()->is_admin || auth()->id() == $leave->employee_id))
-                    <form action="{{ secure_url(route('leaves.destroy', $leave)) }}" method="POST" class="inline">
+                @if($leave->status === 'tertunda' && (auth()->user()->isAdmin() || auth()->id() == $leave->employee_id))
+                    <form action="{{ route('leaves.destroy', $leave) }}" method="POST" class="inline">
                         @csrf
                         @method('DELETE')
                         <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')" class="inline-flex justify-center rounded-md border border-transparent bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
@@ -44,21 +44,21 @@ Detail Pengajuan Cuti
             </div>
         </div>
 
-        <!-- Leave Status -->
+        <!-- Cuti Status -->
         <div class="mt-6 border-b border-gray-200 pb-6">
             <h3 class="text-lg font-medium text-gray-900">Status Pengajuan</h3>
             <div class="mt-4">
                 @php
                 $statusClasses = [
-                    'pending' => 'bg-yellow-100 text-yellow-800',
-                    'approved' => 'bg-green-100 text-green-800',
-                    'rejected' => 'bg-red-100 text-red-800',
+                    'tertunda' => 'bg-yellow-100 text-yellow-800',
+                    'disetujui' => 'bg-green-100 text-green-800',
+                    'ditolak' => 'bg-red-100 text-red-800',
                     '' => 'bg-gray-100 text-gray-800' // Default fallback
                 ];
                 $statusLabels = [
-                    'pending' => 'Pending',
-                    'approved' => 'Disetujui',
-                    'rejected' => 'Ditolak',
+                    'tertunda' => 'Tertunda',
+                    'disetujui' => 'Disetujui',
+                    'ditolak' => 'Ditolak',
                     '' => 'Tidak Diketahui' // Default fallback
                 ];
                 @endphp
@@ -68,7 +68,7 @@ Detail Pengajuan Cuti
             </div>
         </div>
 
-        <!-- Leave Details -->
+        <!-- Cuti Details -->
         <div class="mt-6 border-b border-gray-200 pb-6">
             <h3 class="text-lg font-medium text-gray-900">Detail Cuti</h3>
             <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -141,7 +141,7 @@ Detail Pengajuan Cuti
         </div>
 
         <!-- Approval Information -->
-        @if($leave->status !== 'pending')
+        @if($leave->status !== 'tertunda')
         <div class="mt-6 border-b border-gray-200 pb-6">
             <h3 class="text-lg font-medium text-gray-900">Informasi Persetujuan</h3>
             <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6">
@@ -149,7 +149,7 @@ Detail Pengajuan Cuti
                     <dt class="text-sm font-medium text-gray-500">Disetujui/Ditolak Oleh</dt>
                     <dd class="mt-1 text-sm text-gray-900">{{ $leave->approved_by ? $leave->approver->name : '-' }}</dd>
                 </div>
-                @if($leave->status === 'rejected')
+                @if($leave->status === 'ditolak')
                 <div>
                     <dt class="text-sm font-medium text-gray-500">Alasan Penolakan</dt>
                     <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ $leave->rejection_reason ?: 'Tidak ada alasan' }}</dd>

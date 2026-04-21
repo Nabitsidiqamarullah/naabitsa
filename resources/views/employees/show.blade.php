@@ -25,7 +25,7 @@ Detail Karyawan
                     <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
-                    Edit
+                    Ubah
                 </a>
                 <form action="{{ route('employees.destroy', $employee) }}" method="POST" class="inline-block">
                     @csrf
@@ -91,7 +91,7 @@ Detail Karyawan
         <div x-show="activeTab === 'employment'" x-cloak>
             <dl class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
                 <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">Department</dt>
+                    <dt class="text-sm font-medium text-gray-500">Departemen</dt>
                     <dd class="mt-1 text-sm text-gray-900">{{ $employee->department }}</dd>
                 </div>
                 <div class="sm:col-span-1">
@@ -105,7 +105,7 @@ Detail Karyawan
                 <div class="sm:col-span-1">
                     <dt class="text-sm font-medium text-gray-500">Status</dt>
                     <dd class="mt-1 text-sm text-gray-900">
-                        <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $employee->status === 'active' ? 'bg-green-100 text-green-800' : ($employee->status === 'probation' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
+                        <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $employee->status === 'aktif' ? 'bg-green-100 text-green-800' : ($employee->status === 'masa_percobaan' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
                             {{ ucfirst($employee->status) }}
                         </span>
                     </dd>
@@ -146,7 +146,7 @@ Detail Karyawan
         <!-- History -->
         <div x-show="activeTab === 'history'" x-cloak>
             <div class="space-y-6">
-                <!-- Attendance History -->
+                <!-- Absensi History -->
                 <div>
                     <h4 class="text-base font-medium text-gray-900">Riwayat Kehadiran</h4>
                     <div class="mt-4 flow-root">
@@ -181,7 +181,7 @@ Detail Karyawan
                     </div>
                 </div>
 
-                <!-- Payroll History -->
+                <!-- Penggajian History -->
                 <div>
                     <h4 class="text-base font-medium text-gray-900">Riwayat Penggajian</h4>
                     <div class="mt-4 flow-root">
@@ -203,7 +203,7 @@ Detail Karyawan
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Rp {{ number_format($payroll->base_salary, 0, ',', '.') }}</td>
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Rp {{ number_format($payroll->net_salary, 0, ',', '.') }}</td>
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $payroll->status === 'paid' ? 'bg-green-100 text-green-800' : ($payroll->status === 'approved' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
+                                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $payroll->status === 'paid' ? 'bg-green-100 text-green-800' : ($payroll->status === 'disetujui' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
                                                     {{ ucfirst($payroll->status) }}
                                                 </span>
                                             </td>
@@ -216,7 +216,7 @@ Detail Karyawan
                     </div>
                 </div>
 
-                <!-- Leave History -->
+                <!-- Cuti History -->
                 <div>
                     <h4 class="text-base font-medium text-gray-900">Riwayat Cuti</h4>
                     <div class="mt-4 flow-root">
@@ -238,7 +238,7 @@ Detail Karyawan
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ ucfirst($leave->type) }}</td>
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $leave->duration }} hari</td>
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $leave->status === 'approved' ? 'bg-green-100 text-green-800' : ($leave->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
+                                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $leave->status === 'disetujui' ? 'bg-green-100 text-green-800' : ($leave->status === 'tertunda' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
                                                     {{ ucfirst($leave->status) }}
                                                 </span>
                                             </td>

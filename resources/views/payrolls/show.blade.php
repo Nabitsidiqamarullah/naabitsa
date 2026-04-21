@@ -19,16 +19,16 @@ Detail Penggajian
             </div>
             <div class="mt-4 flex md:mt-0 md:ml-4">
                 <a href="{{ route('payrolls.edit', $payroll) }}" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                    Edit
+                    Ubah
                 </a>
-                <form action="{{ secure_url(route('payrolls.destroy', $payroll)) }}" method="POST" class="inline-block ml-3">
+                <form action="{{ route('payrolls.destroy', $payroll) }}" method="POST" class="inline-block ml-3">
                     @csrf
                     @method('DELETE')
                     <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')" class="inline-flex items-center rounded-md border border-transparent bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                         Hapus
                     </button>
                 </form>
-                <a href="{{ secure_url(route('payrolls.print', $payroll)) }}" target="_blank" class="ml-3 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <a href="{{ route('payrolls.print', $payroll) }}" target="_blank" class="ml-3 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                     Cetak Slip
                 </a>
             </div>
@@ -56,7 +56,7 @@ Detail Penggajian
             </dl>
         </div>
 
-        <!-- Salary Information -->
+        <!-- Gaji Information -->
         <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
             <h4 class="text-base font-medium text-gray-900 mb-4">Informasi Gaji</h4>
             <dl class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
@@ -132,13 +132,13 @@ Detail Penggajian
                 <div class="sm:col-span-1">
                     <dt class="text-sm font-medium text-gray-500">Status</dt>
                     <dd class="mt-1">
-                        @if($payroll->status == 'pending')
+                        @if($payroll->status == 'tertunda')
                         <span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
-                            Pending
+                            Tertunda
                         </span>
-                        @elseif($payroll->status == 'approved')
+                        @elseif($payroll->status == 'disetujui')
                         <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
-                            Approved
+                            Disetujui
                         </span>
                         @elseif($payroll->status == 'paid')
                         <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">

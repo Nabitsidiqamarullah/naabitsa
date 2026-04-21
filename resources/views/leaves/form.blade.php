@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('header')
-{{ isset($leave) ? 'Edit Pengajuan Cuti' : 'Ajukan Cuti' }}
+{{ isset($leave) ? 'Ubah Pengajuan Cuti' : 'Ajukan Cuti' }}
 @endsection
 
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
-    <form action="{{ isset($leave) ? secure_url(route('leaves.update', $leave)) : secure_url(route('leaves.store')) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ isset($leave) ? route('leaves.update', $leave) : route('leaves.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @if(isset($leave))
         @method('PUT')
@@ -14,7 +14,7 @@
 
         <div class="px-4 py-5 sm:p-6">
             <!-- Employee Selection -->
-            @if(auth()->user()->is_admin)
+            @if(auth()->user()->isAdmin())
             <div class="border-b border-gray-200 pb-6">
                 <h3 class="text-lg font-medium text-gray-900">Karyawan</h3>
                 <div class="mt-4">
@@ -56,7 +56,7 @@
                 @endif
             @endif
 
-            <!-- Leave Details -->
+            <!-- Cuti Details -->
             <div class="mt-6 border-b border-gray-200 pb-6">
                 <h3 class="text-lg font-medium text-gray-900">Detail Cuti</h3>
                 <div class="mt-4 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
@@ -117,7 +117,7 @@
                 </div>
             </div>
 
-            @if(auth()->user()->is_admin)
+            @if(auth()->user()->isAdmin())
             <!-- Approval Section -->
             <div class="mt-6">
                 <h3 class="text-lg font-medium text-gray-900">Status Persetujuan</h3>
@@ -125,8 +125,8 @@
                     <div>
                         <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
                         <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                            @foreach(['pending' => 'Pending', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $value => $label)
-                            <option value="{{ $value }}" {{ old('status', $leave->status ?? 'pending') == $value ? 'selected' : '' }}>
+                            @foreach(['tertunda' => 'Tertunda', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak'] as $value => $label)
+                            <option value="{{ $value }}" {{ old('status', $leave->status ?? 'tertunda') == $value ? 'selected' : '' }}>
                                 {{ $label }}
                             </option>
                             @endforeach
@@ -136,7 +136,7 @@
                         @enderror
                     </div>
 
-                    <div class="sm:col-span-2" x-data="{ showRejectionReason: {{ old('status', $leave->status ?? '') === 'rejected' ? 'true' : 'false' }} }" x-show="showRejectionReason">
+                    <div class="sm:col-span-2" x-data="{ showRejectionReason: {{ old('status', $leave->status ?? '') === 'ditolak' ? 'true' : 'false' }} }" x-show="showRejectionReason">
                         <label for="rejection_reason" class="block text-sm font-medium text-gray-700">Alasan Penolakan</label>
                         <div class="mt-1">
                             <textarea id="rejection_reason" name="rejection_reason" rows="3" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">{{ old('rejection_reason', $leave->rejection_reason ?? '') }}</textarea>
@@ -166,7 +166,7 @@
             showRejectionReason: false,
             init() {
                 this.$watch('status', value => {
-                    this.showRejectionReason = value === 'rejected';
+                    this.showRejectionReason = value === 'ditolak';
                 });
             }
         }));

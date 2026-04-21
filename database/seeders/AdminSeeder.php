@@ -12,10 +12,19 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         // Create admin user
+        $superAdmin = User::create([
+            'name' => 'Super Admin',
+            'email' => 'superadmin@admin.com',
+            'password' => Hash::make('password'),
+            'role' => 'super_admin',
+            'is_admin' => true,
+        ]);
+
         $admin = User::create([
             'name' => 'Admin',
             'email' => 'admin@admin.com',
             'password' => Hash::make('password'),
+            'role' => 'admin',
             'is_admin' => true,
         ]);
 

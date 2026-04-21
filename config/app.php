@@ -51,9 +51,9 @@ return [
     | the application so that it's available within Artisan commands.
     |
     */
-    'url' => env('APP_URL', 'https://sim-hrd-pt-ppi.up.railway.app/'),
+    'url' => env('APP_URL', 'http://127.0.0.1:8000'),
 
-    'asset_url' => env('ASSET_URL', 'https://sim-hrd-pt-ppi.up.railway.app/'),
+    'asset_url' => env('ASSET_URL', 'http://127.0.0.1:8000'),
 
     /*
     |--------------------------------------------------------------------------

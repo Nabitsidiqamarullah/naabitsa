@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('header')
-{{ isset($employee) ? 'Edit Karyawan' : 'Tambah Karyawan Baru' }}
+{{ isset($employee) ? 'Ubah Karyawan' : 'Tambah Karyawan Baru' }}
 @endsection
 
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
-    <form action="{{ isset($employee) ? secure_url(route('employees.update', $employee)) : secure_url(route('employees.store')) }}" method="POST" class="space-y-8 divide-y divide-gray-200">
+    <form action="{{ isset($employee) ? route('employees.update', $employee) : route('employees.store') }}" method="POST" class="space-y-8 divide-y divide-gray-200">
         @csrf
         @if(isset($employee))
         @method('PUT')
@@ -106,10 +106,10 @@
             <div x-show="activeTab === 'employment'" x-cloak>
                 <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                     <div class="sm:col-span-3">
-                        <label for="department" class="block text-sm font-medium text-gray-700">Department</label>
+                        <label for="department" class="block text-sm font-medium text-gray-700">Departemen</label>
                         <div class="mt-1">
                             <select name="department" id="department" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('department') ? 'border-red-300 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500' }}">
-                                <option value="">Pilih Department</option>
+                                <option value="">Pilih Departemen</option>
                                 <option value="IT" {{ old('department', $employee->department ?? '') == 'IT' ? 'selected' : '' }}>IT</option>
                                 <option value="HR" {{ old('department', $employee->department ?? '') == 'HR' ? 'selected' : '' }}>HR</option>
                                 <option value="Finance" {{ old('department', $employee->department ?? '') == 'Finance' ? 'selected' : '' }}>Finance</option>
@@ -147,9 +147,9 @@
                         <div class="mt-1">
                             <select name="status" id="status" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('status') ? 'border-red-300 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500' }}">
                                 <option value="">Pilih Status</option>
-                                <option value="active" {{ old('status', $employee->status ?? '') == 'active' ? 'selected' : '' }}>Active</option>
-                                <option value="probation" {{ old('status', $employee->status ?? '') == 'probation' ? 'selected' : '' }}>Probation</option>
-                                <option value="terminated" {{ old('status', $employee->status ?? '') == 'terminated' ? 'selected' : '' }}>Terminated</option>
+                                <option value="aktif" {{ old('status', $employee->status ?? '') == 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                <option value="masa_percobaan" {{ old('status', $employee->status ?? '') == 'masa_percobaan' ? 'selected' : '' }}>Masa Percobaan</option>
+                                <option value="dihentikan" {{ old('status', $employee->status ?? '') == 'dihentikan' ? 'selected' : '' }}>Dihentikan</option>
                             </select>
                         </div>
                         @error('status')

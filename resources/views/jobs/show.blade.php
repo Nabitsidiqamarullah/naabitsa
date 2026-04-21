@@ -18,9 +18,9 @@ Detail Lowongan Kerja
                     <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                     </svg>
-                    Edit
+                    Ubah
                 </a>
-                <form action="{{ secure_url(route('jobs.destroy', $job)) }}" method="POST" class="ml-3">
+                <form action="{{ route('jobs.destroy', $job) }}" method="POST" class="ml-3">
                     @csrf
                     @method('DELETE')
                     <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
@@ -37,12 +37,12 @@ Detail Lowongan Kerja
         <div class="mt-6">
             @php
             $statusClasses = [
-            'active' => 'bg-green-100 text-green-800',
-            'inactive' => 'bg-red-100 text-red-800',
+            'aktif' => 'bg-green-100 text-green-800',
+            'tidak_aktif' => 'bg-red-100 text-red-800',
             ];
             $statusLabels = [
-            'active' => 'Aktif',
-            'inactive' => 'Tidak Aktif',
+            'aktif' => 'Aktif',
+            'tidak_aktif' => 'Tidak Aktif',
             ];
             @endphp
             <span class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium {{ $statusClasses[$job->status] }}">
@@ -98,7 +98,7 @@ Detail Lowongan Kerja
             </div>
         </div>
 
-        <!-- Salary and Schedule -->
+        <!-- Gaji and Schedule -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <h3 class="text-lg font-medium text-gray-900">Gaji dan Jadwal</h3>
             <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -117,7 +117,7 @@ Detail Lowongan Kerja
             </dl>
         </div>
 
-        <!-- Applications -->
+        <!-- Lamaran Kerja -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <div class="sm:flex sm:items-center sm:justify-between">
                 <div>
@@ -143,7 +143,7 @@ Detail Lowongan Kerja
                                     <th scope="col" class="py-3.5 px-3 text-left text-sm font-semibold text-gray-900">Tanggal Lamaran</th>
                                     <th scope="col" class="py-3.5 px-3 text-left text-sm font-semibold text-gray-900">Status</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6 md:pr-0">
-                                        <span class="sr-only">Actions</span>
+                                        <span class="sr-only">Aksi</span>
                                     </th>
                                 </tr>
                             </thead>
@@ -162,18 +162,18 @@ Detail Lowongan Kerja
                                     <td class="whitespace-nowrap py-4 px-3 text-sm text-gray-500">
                                         @php
                                         $applicationStatusClasses = [
-                                        'pending' => 'bg-yellow-100 text-yellow-800',
+                                        'tertunda' => 'bg-yellow-100 text-yellow-800',
                                         'shortlisted' => 'bg-blue-100 text-blue-800',
                                         'interviewed' => 'bg-purple-100 text-purple-800',
                                         'accepted' => 'bg-green-100 text-green-800',
-                                        'rejected' => 'bg-red-100 text-red-800',
+                                        'ditolak' => 'bg-red-100 text-red-800',
                                         ];
                                         $applicationStatusLabels = [
-                                        'pending' => 'Pending',
+                                        'tertunda' => 'Tertunda',
                                         'shortlisted' => 'Shortlisted',
                                         'interviewed' => 'Interviewed',
                                         'accepted' => 'Diterima',
-                                        'rejected' => 'Ditolak',
+                                        'ditolak' => 'Ditolak',
                                         ];
                                         @endphp
                                         <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $applicationStatusClasses[$application->status] }}">

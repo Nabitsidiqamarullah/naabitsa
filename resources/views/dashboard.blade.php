@@ -6,7 +6,7 @@ Dashboard
 
 @section('content')
 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    <!-- Total Employees Card -->
+    <!-- Total Data Karyawan Card -->
     <div class="overflow-hidden rounded-lg bg-white shadow">
         <div class="p-5">
             <div class="flex items-center">
@@ -17,7 +17,7 @@ Dashboard
                 </div>
                 <div class="ml-5 w-0 flex-1">
                     <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Total Employees</dt>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Total Data Karyawan</dt>
                         <dd class="flex items-baseline">
                             <div class="text-2xl font-semibold text-gray-900">{{ $totalEmployees }}</div>
                         </dd>
@@ -27,12 +27,12 @@ Dashboard
         </div>
         <div class="bg-gray-50 px-5 py-3">
             <div class="text-sm">
-                <a href="{{ route('employees.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">View all</a>
+                <a href="{{ route('employees.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">Lihat semua</a>
             </div>
         </div>
     </div>
 
-    <!-- Present Today Card -->
+    <!-- Hadir Hari Ini Card -->
     <div class="overflow-hidden rounded-lg bg-white shadow">
         <div class="p-5">
             <div class="flex items-center">
@@ -43,7 +43,7 @@ Dashboard
                 </div>
                 <div class="ml-5 w-0 flex-1">
                     <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Present Today</dt>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Hadir Hari Ini</dt>
                         <dd class="flex items-baseline">
                             <div class="text-2xl font-semibold text-gray-900">{{ $presentToday }}</div>
                             <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
@@ -56,12 +56,12 @@ Dashboard
         </div>
         <div class="bg-gray-50 px-5 py-3">
             <div class="text-sm">
-                <a href="{{ route('attendances.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">View attendance</a>
+                <a href="{{ route('attendances.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">Lihat Absensi</a>
             </div>
         </div>
     </div>
 
-    <!-- Active Vacancies Card -->
+    <!-- Aktif Lowongan Kerja Card -->
     <div class="overflow-hidden rounded-lg bg-white shadow">
         <div class="p-5">
             <div class="flex items-center">
@@ -72,7 +72,7 @@ Dashboard
                 </div>
                 <div class="ml-5 w-0 flex-1">
                     <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Active Vacancies</dt>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Aktif Lowongan Kerja</dt>
                         <dd class="flex items-baseline">
                             <div class="text-2xl font-semibold text-gray-900">{{ $activeVacancies }}</div>
                         </dd>
@@ -82,12 +82,12 @@ Dashboard
         </div>
         <div class="bg-gray-50 px-5 py-3">
             <div class="text-sm">
-                <a href="{{ route('jobs.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">View all</a>
+                <a href="{{ route('jobs.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">Lihat semua</a>
             </div>
         </div>
     </div>
 
-    <!-- Pending Leave Requests Card -->
+    <!-- Permintaan Cuti Tertunda Card -->
     <div class="overflow-hidden rounded-lg bg-white shadow">
         <div class="p-5">
             <div class="flex items-center">
@@ -98,7 +98,7 @@ Dashboard
                 </div>
                 <div class="ml-5 w-0 flex-1">
                     <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Pending Leave Requests</dt>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Permintaan Cuti Tertunda</dt>
                         <dd class="flex items-baseline">
                             <div class="text-2xl font-semibold text-gray-900">{{ $pendingLeaves }}</div>
                         </dd>
@@ -108,17 +108,17 @@ Dashboard
         </div>
         <div class="bg-gray-50 px-5 py-3">
             <div class="text-sm">
-                <a href="{{ route('leaves.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">View all</a>
+                <a href="{{ route('leaves.index') }}" class="font-medium text-indigo-700 hover:text-indigo-900">Lihat semua</a>
             </div>
         </div>
     </div>
 </div>
 
 <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <!-- Recent Activities -->
+    <!-- Aktivitas Terbaru -->
     <div class="overflow-hidden rounded-lg bg-white shadow">
         <div class="p-6">
-            <h3 class="text-lg font-medium leading-6 text-gray-900">Recent Activities</h3>
+            <h3 class="text-lg font-medium leading-6 text-gray-900">Aktivitas Terbaru</h3>
             <div class="mt-6 flow-root">
                 <ul role="list" class="-mb-8">
                     @foreach($recentActivities as $activity)
@@ -153,10 +153,10 @@ Dashboard
         </div>
     </div>
 
-    <!-- Department Distribution -->
+    <!-- Departemen Distribution -->
     <div class="overflow-hidden rounded-lg bg-white shadow">
         <div class="p-6">
-            <h3 class="text-lg font-medium leading-6 text-gray-900">Employee Distribution by Department</h3>
+            <h3 class="text-lg font-medium leading-6 text-gray-900">Distribusi Karyawan per Departemen</h3>
             <div class="mt-6">
                 <style>
                     [data-progress] {

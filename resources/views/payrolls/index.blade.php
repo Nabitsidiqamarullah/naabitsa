@@ -67,8 +67,8 @@ Daftar Penggajian
                 <div class="w-full sm:max-w-xs">
                     <select name="status" id="status" class="block w-full rounded-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         <option value="">Semua Status</option>
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
+                        <option value="tertunda">Tertunda</option>
+                        <option value="disetujui">Disetujui</option>
                         <option value="paid">Paid</option>
                     </select>
                 </div>
@@ -99,7 +99,7 @@ Daftar Penggajian
                             <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
                             <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
                             <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
-                                <span class="sr-only">Actions</span>
+                                <span class="sr-only">Aksi</span>
                             </th>
                         </tr>
                     </thead>
@@ -125,7 +125,7 @@ Daftar Penggajian
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Rp {{ number_format($payroll->deductions, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Rp {{ number_format($payroll->net_salary, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $payroll->status === 'paid' ? 'bg-green-100 text-green-800' : ($payroll->status === 'approved' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
+                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $payroll->status === 'paid' ? 'bg-green-100 text-green-800' : ($payroll->status === 'disetujui' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
                                     {{ ucfirst($payroll->status) }}
                                 </span>
                             </td>
@@ -142,7 +142,7 @@ Daftar Penggajian
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </a>
-                                    <form action="{{ secure_url(route('payrolls.destroy', $payroll)) }}" method="POST" class="inline-block">
+                                    <form action="{{ route('payrolls.destroy', $payroll) }}" method="POST" class="inline-block">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">

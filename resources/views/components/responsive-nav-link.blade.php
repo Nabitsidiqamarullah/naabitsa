@@ -1,4 +1,4 @@
-@props(['active'])
+@props(['aktif'])
 
 @php
 $classes = ($active ?? false)

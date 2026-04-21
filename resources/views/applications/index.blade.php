@@ -41,16 +41,16 @@ Daftar Lamaran Kerja
                 <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
                 <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                     <option value="">Semua Status</option>
-                    <option value="pending">Pending</option>
+                    <option value="tertunda">Tertunda</option>
                     <option value="shortlisted">Shortlisted</option>
                     <option value="interviewed">Interviewed</option>
                     <option value="accepted">Accepted</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="ditolak">Ditolak</option>
                 </select>
             </div>
         </div>
 
-        <!-- Applications List -->
+        <!-- Lamaran Kerja List -->
         <div class="mt-8 flow-root">
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -64,7 +64,7 @@ Daftar Lamaran Kerja
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Interview</th>
                                 <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
-                                    <span class="sr-only">Actions</span>
+                                    <span class="sr-only">Aksi</span>
                                 </th>
                             </tr>
                         </thead>
@@ -81,9 +81,9 @@ Daftar Lamaran Kerja
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     @switch($application->status)
-                                    @case('pending')
+                                    @case('tertunda')
                                     <span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
-                                        Pending
+                                        Tertunda
                                     </span>
                                     @break
                                     @case('shortlisted')
@@ -101,9 +101,9 @@ Daftar Lamaran Kerja
                                         Accepted
                                     </span>
                                     @break
-                                    @case('rejected')
+                                    @case('ditolak')
                                     <span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
-                                        Rejected
+                                        Ditolak
                                     </span>
                                     @break
                                     @endswitch
@@ -116,9 +116,9 @@ Daftar Lamaran Kerja
                                         Detail
                                     </a>
                                     <a href="{{ route('applications.edit', $application) }}" class="text-yellow-600 hover:text-yellow-900 mr-3">
-                                        Edit
+                                        Ubah
                                     </a>
-                                    <form action="{{ secure_url(route('applications.destroy', $application)) }}" method="POST" class="inline-block">
+                                    <form action="{{ route('applications.destroy', $application) }}" method="POST" class="inline-block">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')" class="text-red-600 hover:text-red-900">

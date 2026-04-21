@@ -7,6 +7,10 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\PositionController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use App\Models\Employee;
@@ -92,29 +96,49 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ));
     })->name('dashboard');
 
-    // Karyawan
-    Route::resource('employees', EmployeeController::class);
+    // ============================================================
+    // SUPER ADMIN ONLY - Akses penuh sistem & konfigurasi
+    // ============================================================
+    Route::middleware('role:super_admin')->group(function () {
+        // System Config & User Management akan ditambah di sini
+        // (Belum ada di fase ini, siap untuk expansion)
+    });
 
-    // Absensi
-    Route::resource('attendances', AttendanceController::class);
-    Route::post('attendances/clock-in', [AttendanceController::class, 'clockIn'])->name('attendances.clockIn');
-    Route::post('attendances/clock-out', [AttendanceController::class, 'clockOut'])->name('attendances.clockOut');
+    // ============================================================
+    // HR ADMIN ONLY (admin, super_admin) - Operasional harian
+    // Kelola: Karyawan, Absensi, Payroll, Rekrutmen, Cuti Approval
+    // ============================================================
+    Route::middleware('role:admin,super_admin')->group(function () {
+        // Karyawan Management
+        Route::resource('employees', EmployeeController::class);
 
-    // Penggajian
-    Route::resource('payrolls', PayrollController::class);
-    Route::get('payrolls/{payroll}/print', [PayrollController::class, 'print'])->name('payrolls.print');
-    Route::post('payrolls/generate', [PayrollController::class, 'generate'])->name('payrolls.generate');
+        // Absensi Management (manual input + approve)
+        Route::resource('attendances', AttendanceController::class);
+        Route::post('attendances/clock-in', [AttendanceController::class, 'clockIn'])->name('attendances.clockIn');
+        Route::post('attendances/clock-out', [AttendanceController::class, 'clockOut'])->name('attendances.clockOut');
 
-    // Rekrutmen
-    Route::resource('jobs', JobVacancyController::class);
-    Route::resource('applications', JobApplicationController::class);
-    Route::post('applications/{application}/schedule-interview', [JobApplicationController::class, 'scheduleInterview'])
-        ->name('applications.scheduleInterview');
+        // Payroll Management
+        Route::resource('payrolls', PayrollController::class);
+        Route::get('payrolls/{payroll}/print', [PayrollController::class, 'print'])->name('payrolls.print');
+        Route::post('payrolls/generate', [PayrollController::class, 'generate'])->name('payrolls.generate');
 
-    // Cuti
+        // Rekrutmen Internal Management
+        Route::resource('jobs', JobVacancyController::class);
+        Route::resource('applications', JobApplicationController::class);
+        Route::post('applications/{application}/schedule-interview', [JobApplicationController::class, 'scheduleInterview'])
+            ->name('applications.scheduleInterview');
+
+        // Cuti Approval (View & Approve/Reject only)
+        Route::post('leaves/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
+        Route::post('leaves/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
+    });
+
+    // ============================================================
+    // ALL AUTHENTICATED USERS (admin, super_admin, user)
+    // Self-service: Cuti, Profil, Slip Gaji
+    // ============================================================
+    // Cuti - Viewable & manageable by all authenticated users
     Route::resource('leaves', LeaveController::class);
-    Route::post('leaves/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
-    Route::post('leaves/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
 });
 
 Route::middleware('auth')->group(function () {

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('app.name', 'Sistem HRD') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -31,9 +31,9 @@
                         @auth
                         <a href="{{ url('/dashboard') }}" class="text-sm font-medium text-gray-700 hover:text-gray-900">Dashboard</a>
                         @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-gray-700 hover:text-gray-900">Log in</a>
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-gray-700 hover:text-gray-900">Masuk</a>
                         @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">Register</a>
+                        <a href="{{ route('register') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">Daftar</a>
                         @endif
                         @endauth
                     </div>
@@ -107,7 +107,7 @@
                     </div>
                 </div>
 
-                <!-- Attendance -->
+                <!-- Absensi -->
                 <div class="bg-white overflow-hidden shadow rounded-lg">
                     <div class="p-6">
                         <div class="flex items-center">
@@ -124,7 +124,7 @@
                     </div>
                 </div>
 
-                <!-- Payroll -->
+                <!-- Penggajian -->
                 <div class="bg-white overflow-hidden shadow rounded-lg">
                     <div class="p-6">
                         <div class="flex items-center">
@@ -141,7 +141,7 @@
                     </div>
                 </div>
 
-                <!-- Leave Management -->
+                <!-- Cuti Management -->
                 <div class="bg-white overflow-hidden shadow rounded-lg">
                     <div class="p-6">
                         <div class="flex items-center">
@@ -158,7 +158,7 @@
                     </div>
                 </div>
 
-                <!-- Recruitment -->
+                <!-- Rekrutmen -->
                 <div class="bg-white overflow-hidden shadow rounded-lg">
                     <div class="p-6">
                         <div class="flex items-center">
@@ -273,10 +273,10 @@
 
             <div class="mt-12 border-t border-gray-200 pt-8">
                 <div class="flex flex-col md:flex-row justify-between items-center">
-                    <p class="text-base text-gray-400">&copy; {{ date('Y') }} HRD System. All rights reserved.</p>
+                    <p class="text-base text-gray-400">&copy; {{ date('Y') }} HRD System. Semua hak dilindungi.</p>
                     <div class="mt-4 md:mt-0 flex space-x-6">
-                        <a href="#" class="text-gray-400 hover:text-gray-500">Privacy Policy</a>
-                        <a href="#" class="text-gray-400 hover:text-gray-500">Terms of Service</a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500">Kebijakan Privasi</a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500">Syarat Layanan</a>
                     </div>
                 </div>
             </div>

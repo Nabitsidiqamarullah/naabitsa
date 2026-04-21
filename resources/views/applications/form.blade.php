@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('header')
-{{ isset($application) ? 'Edit Lamaran' : 'Tambah Lamaran' }}
+{{ isset($application) ? 'Ubah Lamaran' : 'Tambah Lamaran' }}
 @endsection
 
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
-    <form action="{{ isset($application) ? secure_url(route('applications.update', $application)) : secure_url(route('applications.store')) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ isset($application) ? route('applications.update', $application) : route('applications.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @if(isset($application))
         @method('PUT')
@@ -124,7 +124,7 @@
                 </div>
             </div>
 
-            @if(auth()->user()->is_admin)
+            @if(auth()->user()->isAdmin())
             <!-- Admin Section -->
             <div class="mt-6">
                 <h3 class="text-lg font-medium text-gray-900">Status Lamaran</h3>
@@ -132,8 +132,8 @@
                     <div>
                         <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
                         <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                            @foreach(['pending' => 'Pending', 'shortlisted' => 'Shortlisted', 'interviewed' => 'Interviewed', 'accepted' => 'Diterima', 'rejected' => 'Ditolak'] as $value => $label)
-                            <option value="{{ $value }}" {{ old('status', $application->status ?? 'pending') == $value ? 'selected' : '' }}>
+                            @foreach(['tertunda' => 'Tertunda', 'shortlisted' => 'Shortlisted', 'interviewed' => 'Interviewed', 'accepted' => 'Diterima', 'ditolak' => 'Ditolak'] as $value => $label)
+                            <option value="{{ $value }}" {{ old('status', $application->status ?? 'tertunda') == $value ? 'selected' : '' }}>
                                 {{ $label }}
                             </option>
                             @endforeach

@@ -35,9 +35,9 @@ Daftar Karyawan
                     </div>
                 </div>
                 <div class="sm:w-48">
-                    <label for="department" class="sr-only">Department</label>
+                    <label for="department" class="sr-only">Departemen</label>
                     <select id="department" name="department" class="block w-full rounded-md border-0 py-1.5 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                        <option value="">Semua Department</option>
+                        <option value="">Semua Departemen</option>
                         <option value="IT">IT</option>
                         <option value="HR">HR</option>
                         <option value="Finance">Finance</option>
@@ -49,9 +49,9 @@ Daftar Karyawan
                     <label for="status" class="sr-only">Status</label>
                     <select id="status" name="status" class="block w-full rounded-md border-0 py-1.5 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         <option value="">Semua Status</option>
-                        <option value="active">Active</option>
-                        <option value="probation">Probation</option>
-                        <option value="terminated">Terminated</option>
+                        <option value="aktif">Aktif</option>
+                        <option value="masa_percobaan">Masa Percobaan</option>
+                        <option value="dihentikan">Dihentikan</option>
                     </select>
                 </div>
                 <button type="submit" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
@@ -75,11 +75,11 @@ Daftar Karyawan
                         <tr>
                             <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">ID</th>
                             <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Nama</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Department</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Position</th>
+                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Departemen</th>
+                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Jabatan</th>
                             <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
                             <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                <span class="sr-only">Actions</span>
+                                <span class="sr-only">Aksi</span>
                             </th>
                         </tr>
                     </thead>
@@ -103,7 +103,7 @@ Daftar Karyawan
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $employee->department }}</td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $employee->position }}</td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $employee->status === 'active' ? 'bg-green-100 text-green-800' : ($employee->status === 'probation' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
+                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $employee->status === 'aktif' ? 'bg-green-100 text-green-800' : ($employee->status === 'masa_percobaan' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
                                     {{ ucfirst($employee->status) }}
                                 </span>
                             </td>
@@ -120,7 +120,7 @@ Daftar Karyawan
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </a>
-                                    <form action="{{ secure_url(route('employees.destroy', $employee)) }}" method="POST" class="inline-block">
+                                    <form action="{{ route('employees.destroy', $employee) }}" method="POST" class="inline-block">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">

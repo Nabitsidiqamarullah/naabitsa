@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('header')
-{{ isset($payroll) ? 'Edit Penggajian' : 'Tambah Penggajian' }}
+{{ isset($payroll) ? 'Ubah Penggajian' : 'Tambah Penggajian' }}
 @endsection
 
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
-    <form action="{{ isset($payroll) ? secure_url(route('payrolls.update', $payroll)) : secure_url(route('payrolls.store')) }}" method="POST" class="space-y-8 divide-y divide-gray-200">
+    <form action="{{ isset($payroll) ? route('payrolls.update', $payroll) : route('payrolls.store') }}" method="POST" class="space-y-8 divide-y divide-gray-200">
         @csrf
         @if(isset($payroll))
         @method('PUT')
@@ -202,8 +202,8 @@
                         <div class="mt-1 sm:col-span-2 sm:mt-0">
                             <select name="status" id="status" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                 <option value="">Pilih Status</option>
-                                <option value="pending" {{ old('status', $payroll->status ?? '') == 'pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="approved" {{ old('status', $payroll->status ?? '') == 'approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="tertunda" {{ old('status', $payroll->status ?? '') == 'tertunda' ? 'selected' : '' }}>Tertunda</option>
+                                <option value="disetujui" {{ old('status', $payroll->status ?? '') == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                                 <option value="paid" {{ old('status', $payroll->status ?? '') == 'paid' ? 'selected' : '' }}>Paid</option>
                             </select>
                             @error('status')
