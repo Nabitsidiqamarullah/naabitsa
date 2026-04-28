@@ -5,7 +5,7 @@ Detail Karyawan
 @endsection
 
 @section('content')
-<div class="bg-white shadow sm:rounded-lg">
+<div class="bg-white shadow sm:rounded-lg" x-data="{ activeTab: 'personal' }">
     <!-- Header -->
     <div class="px-4 py-5 sm:px-6">
         <div class="flex items-center justify-between">
@@ -20,6 +20,7 @@ Detail Karyawan
                     <p class="mt-1 max-w-2xl text-sm text-gray-500">{{ $employee->position }} - {{ $employee->department }}</p>
                 </div>
             </div>
+            @if(auth()->user()->role === 'admin' || auth()->user()->role === 'super_admin')
             <div class="flex space-x-3">
                 <a href="{{ route('employees.edit', $employee) }}" class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
                     <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -38,6 +39,7 @@ Detail Karyawan
                     </button>
                 </form>
             </div>
+            @endif
         </div>
     </div>
 
@@ -46,7 +48,8 @@ Detail Karyawan
         <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
             <button type="button" class="border-indigo-500 text-indigo-600 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'personal'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'personal', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'personal' }">Data Pribadi</button>
             <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'employment'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'employment', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'employment' }">Data Kepegawaian</button>
-            <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'financial'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'financial', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'financial' }">Data Keuangan</button>
+
+            <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'documents'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'documents', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'documents' }">Dokumen Digital</button>
             <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'history'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'history', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'history' }">Riwayat</button>
         </nav>
     </div>
@@ -110,38 +113,89 @@ Detail Karyawan
                         </span>
                     </dd>
                 </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Status Pekerjaan</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        {{ $employee->employment_status ? strtoupper($employee->employment_status) : '-' }}
+                    </dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Tanggal Berakhir Kontrak</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        @if($employee->contract_end_date)
+                            {{ $employee->contract_end_date->format('d F Y') }}
+                            @php
+                                $daysRemaining = now()->startOfDay()->diffInDays($employee->contract_end_date, false);
+                            @endphp
+                            @if($daysRemaining > 0 && $daysRemaining <= 30)
+                                <span class="ml-2 inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
+                                    Sisa {{ $daysRemaining }} hari
+                                </span>
+                            @elseif($daysRemaining <= 0)
+                                <span class="ml-2 inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
+                                    Berakhir
+                                </span>
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </dd>
+                </div>
             </dl>
         </div>
 
-        <!-- Financial Information -->
-        <div x-show="activeTab === 'financial'" x-cloak>
-            <dl class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
-                <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">Gaji Pokok</dt>
-                    <dd class="mt-1 text-sm text-gray-900">Rp {{ number_format($employee->base_salary, 0, ',', '.') }}</dd>
+
+
+        <!-- Documents -->
+        <div x-show="activeTab === 'documents'" x-cloak>
+            <div class="space-y-6">
+                <div>
+                    <h4 class="text-base font-medium text-gray-900">Dokumen Karyawan</h4>
+                    <p class="mt-1 text-sm text-gray-500">Kumpulan berkas digital KTP dan Ijazah.</p>
                 </div>
-                <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">Bank</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->bank_name }}</dd>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <!-- KTP -->
+                    <div class="relative flex items-center space-x-3 rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 hover:border-gray-400">
+                        <div class="flex-shrink-0">
+                            <svg class="h-10 w-10 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M4 4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2H4zm2 4h12v8H6V8z"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-gray-900">KTP Karyawan</p>
+                            <p class="truncate text-sm text-gray-500">
+                                @if($employee->hasMedia('ktp'))
+                                    <a href="{{ $employee->getFirstMediaUrl('ktp') }}" target="_blank" class="text-indigo-600 hover:text-indigo-900">Lihat/Unduh Dokumen</a>
+                                @else
+                                    <span class="text-red-500">Belum diunggah</span>
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ijazah -->
+                    <div class="relative flex items-center space-x-3 rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 hover:border-gray-400">
+                        <div class="flex-shrink-0">
+                            <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-gray-900">Ijazah Terakhir</p>
+                            <p class="truncate text-sm text-gray-500">
+                                @if($employee->hasMedia('ijazah'))
+                                    <a href="{{ $employee->getFirstMediaUrl('ijazah') }}" target="_blank" class="text-indigo-600 hover:text-indigo-900">Lihat/Unduh Dokumen</a>
+                                @else
+                                    <span class="text-red-500">Belum diunggah</span>
+                                @endif
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">Nomor Rekening</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->bank_account }}</dd>
-                </div>
-                <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">NPWP</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->npwp }}</dd>
-                </div>
-                <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">BPJS Ketenagakerjaan</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->bpjs_tk }}</dd>
-                </div>
-                <div class="sm:col-span-1">
-                    <dt class="text-sm font-medium text-gray-500">BPJS Kesehatan</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->bpjs_kes }}</dd>
-                </div>
-            </dl>
+            </div>
         </div>
+
+
 
         <!-- History -->
         <div x-show="activeTab === 'history'" x-cloak>
@@ -181,40 +235,7 @@ Detail Karyawan
                     </div>
                 </div>
 
-                <!-- Penggajian History -->
-                <div>
-                    <h4 class="text-base font-medium text-gray-900">Riwayat Penggajian</h4>
-                    <div class="mt-4 flow-root">
-                        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                                <table class="min-w-full divide-y divide-gray-300">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Periode</th>
-                                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Gaji Pokok</th>
-                                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
-                                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-200">
-                                        @foreach($employee->payrolls()->latest()->take(5)->get() as $payroll)
-                                        <tr>
-                                            <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm text-gray-900 sm:pl-0">{{ $payroll->month }}/{{ $payroll->year }}</td>
-                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Rp {{ number_format($payroll->base_salary, 0, ',', '.') }}</td>
-                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">Rp {{ number_format($payroll->net_salary, 0, ',', '.') }}</td>
-                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $payroll->status === 'paid' ? 'bg-green-100 text-green-800' : ($payroll->status === 'disetujui' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
-                                                    {{ ucfirst($payroll->status) }}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+
 
                 <!-- Cuti History -->
                 <div>

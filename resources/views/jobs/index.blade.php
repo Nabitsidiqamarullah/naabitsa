@@ -7,7 +7,6 @@ Daftar Lowongan Kerja
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
     <div class="px-4 py-5 sm:p-6">
-        <!-- Header with Action Button -->
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <p class="mt-2 text-sm text-gray-700">
@@ -24,40 +23,35 @@ Daftar Lowongan Kerja
             </div>
         </div>
 
-        <!-- Search and Filter -->
-        <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <form action="{{ route('jobs.index') }}" method="GET" class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
                 <label for="search" class="block text-sm font-medium text-gray-700">Cari</label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input type="text" name="search" id="search" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Cari berdasarkan judul atau departemen...">
+                    <input type="text" name="search" id="search" value="{{ request('search') }}" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Cari berdasarkan judul atau departemen...">
                 </div>
             </div>
 
             <div>
                 <label for="department" class="block text-sm font-medium text-gray-700">Departemen</label>
-                <select id="department" name="department" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                <select id="department" name="department" onchange="this.form.submit()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                     <option value="">Semua Departemen</option>
-                    <option value="IT">IT</option>
-                    <option value="HR">HR</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Marketing">Marketing</option>
-                    <option value="Operations">Operations</option>
+                    @foreach(['IT', 'HR', 'Finance', 'Marketing', 'Operations'] as $dept)
+                        <option value="{{ $dept }}" {{ request('department') == $dept ? 'selected' : '' }}>{{ $dept }}</option>
+                    @endforeach
                 </select>
             </div>
 
             <div>
                 <label for="employment_type" class="block text-sm font-medium text-gray-700">Tipe Pekerjaan</label>
-                <select id="employment_type" name="employment_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                <select id="employment_type" name="employment_type" onchange="this.form.submit()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                     <option value="">Semua Tipe</option>
-                    <option value="full_time">Full Time</option>
-                    <option value="part_time">Part Time</option>
-                    <option value="contract">Contract</option>
-                    <option value="internship">Internship</option>
+                    @foreach(['full_time' => 'Full Time', 'part_time' => 'Part Time', 'contract' => 'Contract', 'internship' => 'Internship'] as $v => $l)
+                        <option value="{{ $v }}" {{ request('employment_type') == $v ? 'selected' : '' }}>{{ $l }}</option>
+                    @endforeach
                 </select>
             </div>
-        </div>
+        </form>
 
-        <!-- Lowongan Kerja Table -->
         <div class="mt-8 flex flex-col">
             <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
@@ -88,29 +82,34 @@ Daftar Lowongan Kerja
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                         @php
                                         $typeLabels = [
-                                        'full_time' => 'Full Time',
-                                        'part_time' => 'Part Time',
-                                        'contract' => 'Contract',
-                                        'internship' => 'Internship'
+                                            'full_time' => 'Full Time',
+                                            'part_time' => 'Part Time',
+                                            'contract' => 'Contract',
+                                            'internship' => 'Internship'
                                         ];
                                         @endphp
-                                        {{ $typeLabels[$job->employment_type] }}
+                                        {{ $typeLabels[$job->employment_type] ?? $job->employment_type }}
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $job->quota }} orang</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $job->end_date->format('d F Y') }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ optional($job->end_date)->format('d F Y') ?? '-' }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm">
                                         @php
+                                        // SOLUSI: Gabungkan format Database (active) dan format Form (aktif)
                                         $statusClasses = [
-                                        'aktif' => 'bg-green-100 text-green-800',
-                                        'tidak_aktif' => 'bg-gray-100 text-gray-800'
+                                            'active'      => 'bg-green-100 text-green-800',
+                                            'aktif'       => 'bg-green-100 text-green-800',
+                                            'inactive'    => 'bg-red-100 text-red-800',
+                                            'tidak_aktif' => 'bg-red-100 text-red-800'
                                         ];
                                         $statusLabels = [
-                                        'aktif' => 'Aktif',
-                                        'tidak_aktif' => 'Tidak Aktif'
+                                            'active'      => 'Aktif',
+                                            'aktif'       => 'Aktif',
+                                            'inactive'    => 'Tidak Aktif',
+                                            'tidak_aktif' => 'Tidak Aktif'
                                         ];
                                         @endphp
-                                        <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $statusClasses[$job->status] }}">
-                                            {{ $statusLabels[$job->status] }}
+                                        <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $statusClasses[$job->status] ?? 'bg-gray-100 text-gray-800' }}">
+                                            {{ $statusLabels[$job->status] ?? $job->status }}
                                         </span>
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -132,7 +131,6 @@ Daftar Lowongan Kerja
             </div>
         </div>
 
-        <!-- Pagination -->
         @if($vacancies->hasPages())
         <div class="mt-6">
             {{ $vacancies->links() }}

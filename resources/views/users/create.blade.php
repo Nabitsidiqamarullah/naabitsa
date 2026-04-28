@@ -25,8 +25,10 @@ Tambah Pengguna Baru
             <div>
                 <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
                 <select name="role" id="role" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                    <option value="user" {{ old('role') === 'user' ? 'selected' : '' }}>User</option>
+                    <option value="">-- Pilih Role --</option>
+                    <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin (HRD)</option>
+                    <option value="employee" {{ old('role') === 'employee' ? 'selected' : '' }}>Employee (Karyawan)</option>
                 </select>
                 @error('role')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>

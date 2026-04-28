@@ -95,12 +95,12 @@ Daftar Kehadiran
                                 <div class="flex items-center">
                                     <div class="h-10 w-10 flex-shrink-0">
                                         <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-500">
-                                            <span class="font-medium leading-none text-white">{{ substr($attendance->employee->name, 0, 1) }}</span>
+                                            <span class="font-medium leading-none text-white">{{ substr($attendance->employee->name ?? '?', 0, 1) }}</span>
                                         </span>
                                     </div>
                                     <div class="ml-4">
-                                        <div class="font-medium text-gray-900">{{ $attendance->employee->name }}</div>
-                                        <div class="text-gray-500">{{ $attendance->employee->employee_id }}</div>
+                                        <div class="font-medium text-gray-900">{{ $attendance->employee->name ?? 'Karyawan Dihapus / Tidak Ditemukan' }}</div>
+                                        <div class="text-gray-500">{{ $attendance->employee->employee_id ?? '-' }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -109,7 +109,7 @@ Daftar Kehadiran
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $attendance->clock_out ? $attendance->clock_out->format('H:i') : '-' }}</td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                 <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $attendance->status === 'present' ? 'bg-green-100 text-green-800' : ($attendance->status === 'late' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
-                                    {{ ucfirst($attendance->status) }}
+                                    {{ $attendance->status === 'present' ? 'Hadir' : ($attendance->status === 'late' ? 'Terlambat' : 'Tidak Hadir') }}
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $attendance->location_in }}</td>

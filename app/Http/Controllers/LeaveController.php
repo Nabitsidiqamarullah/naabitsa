@@ -5,234 +5,124 @@ namespace App\Http\Controllers;
 use App\Models\Leave;
 use App\Models\Employee;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class LeaveController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $leaves = Leave::with(['employee', 'approver'])
-            ->when(request('search'), function ($query, $search) {
-                $query->whereHas('employee', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('employee_id', 'like', "%{$search}%");
-                });
-            })
-            ->when(request('employee_id'), function ($query, $employeeId) {
-                $query->where('employee_id', $employeeId);
-            })
-            ->when(request('type'), function ($query, $type) {
-                $query->where('type', $type);
-            })
-            ->when(request('status'), function ($query, $status) {
-                $query->where('status', $status);
-            })
-            ->latest()
-            ->paginate(10);
+        if (Auth::user()->role === 'employee') {
+            return redirect()->route('leaves.mine');
+        }
 
-        $employees = Employee::active()->get();
+        $query = Leave::with(['employee'])->latest();
+        
+        if ($request->has('status')) {
+            if ($request->status == 'pending') {
+                $query->whereIn('status', ['pending', 'tertunda']);
+            } elseif ($request->status == 'approved') {
+                $query->whereIn('status', ['disetujui', 'approved']);
+            } elseif ($request->status == 'rejected') {
+                $query->whereIn('status', ['ditolak', 'rejected']);
+            }
+        }
 
+        $leaves = $query->paginate(10);
+        $employees = Employee::all();
         return view('leaves.index', compact('leaves', 'employees'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $employees = Employee::active()->get();
-        return view('leaves.form', compact('employees'));
+        return view('leaves.show');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'employee_id' => 'required|exists:employees,id',
-            'type' => 'required|in:annual,sick,maternity,paternity,unpaid',
-            'start_date' => 'required|date|after_or_equal:today',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'reason' => 'required|string',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        ]);
-
-        // Calculate duration
-        $start = \Carbon\Carbon::parse($validated['start_date']);
-        $end = \Carbon\Carbon::parse($validated['end_date']);
-        $duration = $start->diffInDays($end) + 1;
-
-        // Upload attachment if any
-        $attachmentPath = null;
-        if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('leave-attachments', 'public');
-        }
-
-        Leave::create([
-            'employee_id' => $validated['employee_id'],
-            'type' => $validated['type'],
-            'start_date' => $validated['start_date'],
-            'end_date' => $validated['end_date'],
-            'duration' => $duration,
-            'reason' => $validated['reason'],
-            'attachment_path' => $attachmentPath,
-            'status' => 'pending',
-        ]);
-
-        return redirect()
-            ->route('leaves.index')
-            ->with('success', 'Pengajuan cuti berhasil ditambahkan');
-    }
-
-    /**
-     * Display the specified resource.
-     */
     public function show(Leave $leave)
     {
-        $leave->load(['employee', 'approver']);
+        $leave->load(['employee']);
 
-        // Jika data leave tidak ditemukan, redirect ke index
-        if (!$leave) {
-            return redirect()
-                ->route('leaves.index')
-                ->with('error', 'Data cuti tidak ditemukan');
+        if (Auth::user()->role === 'employee') {
+            $userEmployee = Auth::user()->employee;
+            if (!$userEmployee || $leave->employee_id !== $userEmployee->id) {
+                abort(403, 'Anda tidak memiliki akses ke data ini.');
+            }
         }
 
         return view('leaves.show', compact('leave'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Leave $leave)
+    // Fungsi penting agar Menu Karyawan tidak error
+    public function myLeaves(Request $request)
     {
-        if ($leave->status !== 'pending') {
-            return redirect()
-                ->route('leaves.show', $leave)
-                ->with('error', 'Pengajuan cuti yang sudah diproses tidak dapat diubah');
+        $employee = Auth::user()->employee;
+        if (!$employee) {
+            return redirect()->route('dashboard')->with('error', 'Data karyawan Anda belum terdaftar.');
         }
-
-        $employees = Employee::active()->get();
-        return view('leaves.form', compact('leave', 'employees'));
+        
+        $query = Leave::where('employee_id', $employee->id)->latest();
+        
+        if ($request->has('status')) {
+            if ($request->status == 'pending') {
+                $query->whereIn('status', ['pending', 'tertunda']);
+            } elseif ($request->status == 'approved') {
+                $query->whereIn('status', ['disetujui', 'approved']);
+            } elseif ($request->status == 'rejected') {
+                $query->whereIn('status', ['ditolak', 'rejected']);
+            }
+        }
+        
+        $leaves = $query->get();
+        return view('leaves.mine', compact('leaves', 'employee'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Leave $leave)
+    public function store(Request $request)
     {
-        if ($leave->status !== 'pending') {
-            return redirect()
-                ->route('leaves.show', $leave)
-                ->with('error', 'Pengajuan cuti yang sudah diproses tidak dapat diubah');
+        $employee = Auth::user()->employee;
+        if (!$employee) {
+            return back()->with('error', 'Profil karyawan tidak ditemukan.');
         }
 
-        $validated = $request->validate([
-            'employee_id' => 'required|exists:employees,id',
-            'type' => 'required|in:annual,sick,maternity,paternity,unpaid',
-            'start_date' => 'required|date|after_or_equal:today',
+        $request->validate([
+            'type' => 'required', 
+            'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
 
-        // Calculate duration
-        $start = \Carbon\Carbon::parse($validated['start_date']);
-        $end = \Carbon\Carbon::parse($validated['end_date']);
+        $start = Carbon::parse($request->start_date);
+        $end = Carbon::parse($request->end_date);
         $duration = $start->diffInDays($end) + 1;
 
-        // Update attachment if new file uploaded
-        if ($request->hasFile('attachment')) {
-            // Delete old attachment
-            if ($leave->attachment_path) {
-                Storage::disk('public')->delete($leave->attachment_path);
-            }
-            // Upload new attachment
-            $validated['attachment_path'] = $request->file('attachment')->store('leave-attachments', 'public');
-        }
-
-        $leave->update($validated + ['duration' => $duration]);
-
-        return redirect()
-            ->route('leaves.index')
-            ->with('success', 'Pengajuan cuti berhasil diperbarui');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Leave $leave)
-    {
-        if ($leave->status !== 'pending') {
-            return redirect()
-                ->route('leaves.show', $leave)
-                ->with('error', 'Pengajuan cuti yang sudah diproses tidak dapat dihapus');
-        }
-
-        // Delete attachment if exists
-        if ($leave->attachment_path) {
-            Storage::disk('public')->delete($leave->attachment_path);
-        }
-
-        $leave->delete();
-
-        return redirect()
-            ->route('leaves.index')
-            ->with('success', 'Pengajuan cuti berhasil dihapus');
-    }
-
-    public function approve(Request $request, Leave $leave)
-    {
-        if ($leave->status !== 'pending') {
-            return redirect()
-                ->route('leaves.show', $leave)
-                ->with('error', 'Pengajuan cuti sudah diproses sebelumnya');
-        }
-
-        $validated = $request->validate([
-            'notes' => 'nullable|string',
+        Leave::create([
+            'employee_id' => $employee->id,
+            'type' => $request->type,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'duration' => $duration,
+            'reason' => $request->reason,
+            'status' => 'pending', 
         ]);
 
-        $leave->update([
-            'status' => 'approved',
-            'approved_by' => Auth::id(),
-            'notes' => $validated['notes'],
-        ]);
+        if (Auth::user()->role === 'employee') {
+            return redirect()->route('leaves.mine')->with('success', 'Cuti berhasil diajukan!');
+        }
+        
+        return redirect()->route('leaves.index')->with('success', 'Cuti berhasil diajukan!');
+    }
 
-        // TODO: Send email notification to employee
-
-        return redirect()
-            ->route('leaves.show', $leave)
-            ->with('success', 'Pengajuan cuti berhasil disetujui');
+    public function approve(Leave $leave)
+    {
+        $leave->update(['status' => 'approved', 'approved_by' => Auth::id()]);
+        return back()->with('success', 'Cuti berhasil disetujui.');
     }
 
     public function reject(Request $request, Leave $leave)
     {
-        if ($leave->status !== 'pending') {
-            return redirect()
-                ->route('leaves.show', $leave)
-                ->with('error', 'Pengajuan cuti sudah diproses sebelumnya');
-        }
-
-        $validated = $request->validate([
-            'rejection_reason' => 'required|string',
-        ]);
-
         $leave->update([
             'status' => 'rejected',
-            'approved_by' => Auth::id(),
-            'rejection_reason' => $validated['rejection_reason'],
+            'rejection_reason' => $request->rejection_reason
         ]);
-
-        // TODO: Send email notification to employee
-
-        return redirect()
-            ->route('leaves.show', $leave)
-            ->with('success', 'Pengajuan cuti berhasil ditolak');
+        return back()->with('success', 'Cuti telah ditolak.');
     }
 }

@@ -1,49 +1,75 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
-                <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
                         <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
                     </a>
                 </div>
 
-                <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
+                        Dashboard
                     </x-nav-link>
 
-                    <x-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
-                        {{ __('Karyawan') }}
-                    </x-nav-link>
+                    {{-- SUPER ADMIN: Pengaturan Sistem --}}
+                    @if(auth()->user()->isSuperAdmin())
+                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                            Manajemen User
+                        </x-nav-link>
+                        <x-nav-link :href="route('work-settings.index')" :active="request()->routeIs('work-settings.*')">
+                            Pengaturan Sistem
+                        </x-nav-link>
+                        <x-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')">
+                            Laporan & Analitik
+                        </x-nav-link>
+                    @endif
 
-                    <x-nav-link :href="route('attendances.index')" :active="request()->routeIs('attendances.*')">
-                        {{ __('Absensi') }}
-                    </x-nav-link>
+                    {{-- ADMIN HR: Operasional Harian --}}
+                    @if(auth()->user()->isAdmin())
+                        <x-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
+                            Karyawan
+                        </x-nav-link>
+                        <x-nav-link :href="route('attendances.index')" :active="request()->routeIs('attendances.index', 'attendances.create', 'attendances.show', 'attendances.edit')">
+                            Absensi
+                        </x-nav-link>
+                        <x-nav-link :href="route('attendances.recap')" :active="request()->routeIs('attendances.recap')">
+                            Rekap Absensi
+                        </x-nav-link>
+                        <x-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
+                            Cuti
+                        </x-nav-link>
 
-                    <x-nav-link :href="route('payrolls.index')" :active="request()->routeIs('payrolls.*')">
-                        {{ __('Penggajian') }}
-                    </x-nav-link>
+                        <x-nav-link :href="route('jobs.index')" :active="request()->routeIs('jobs.*')">
+                            Rekrutmen
+                        </x-nav-link>
+                        <x-nav-link :href="route('reports.monthly')" :active="request()->routeIs('reports.monthly')">
+                            Laporan
+                        </x-nav-link>
+                    @endif
 
-                    <x-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
-                        {{ __('Cuti') }}
-                    </x-nav-link>
+                    {{-- USER (Karyawan): Self-Service --}}
+                    @if(auth()->user()->isEmployee())
+                        <x-nav-link :href="route('employees.profile')" :active="request()->routeIs('employees.profile')">
+                            Profil Saya
+                        </x-nav-link>
+                        <x-nav-link :href="route('attendances.mine')" :active="request()->routeIs('attendances.mine')">
+                            Absensi Saya
+                        </x-nav-link>
+                        <x-nav-link :href="route('leaves.mine')" :active="request()->routeIs('leaves.mine')">
+                            Cuti Saya
+                        </x-nav-link>
 
-                    <x-nav-link :href="route('jobs.index')" :active="request()->routeIs('jobs.*')">
-                        {{ __('Rekrutmen') }}
-                    </x-nav-link>
+                    @endif
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                            <div>{{ Auth::user()->name }} ({{ ucfirst(str_replace('_', ' ', Auth::user()->role)) }})</div>
 
                             <div class="ms-1">
                                 <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -55,10 +81,9 @@
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            {{ __('Account Settings') }}
                         </x-dropdown-link>
 
-                        <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <x-dropdown-link :href="route('logout')"
@@ -71,7 +96,6 @@
                 </x-dropdown>
             </div>
 
-            <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -83,35 +107,50 @@
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
+                Dashboard
             </x-responsive-nav-link>
 
-            <x-responsive-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
-                {{ __('Karyawan') }}
-            </x-responsive-nav-link>
+            {{-- Mobile Links - Super Admin --}}
+            @if(auth()->user()->isSuperAdmin())
+                <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                    Manajemen User
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('work-settings.index')" :active="request()->routeIs('work-settings.*')">
+                    Pengaturan Sistem
+                </x-responsive-nav-link>
+            @endif
 
-            <x-responsive-nav-link :href="route('attendances.index')" :active="request()->routeIs('attendances.*')">
-                {{ __('Absensi') }}
-            </x-responsive-nav-link>
+            {{-- Mobile Links - Admin --}}
+            @if(auth()->user()->isAdmin())
+                <x-responsive-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
+                    Karyawan
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('attendances.index')" :active="request()->routeIs('attendances.index', 'attendances.create', 'attendances.show', 'attendances.edit')">
+                    Absensi
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('attendances.recap')" :active="request()->routeIs('attendances.recap')">
+                    Rekap Absensi
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
+                    Cuti
+                </x-responsive-nav-link>
+            @endif
 
-            <x-responsive-nav-link :href="route('payrolls.index')" :active="request()->routeIs('payrolls.*')">
-                {{ __('Penggajian') }}
-            </x-responsive-nav-link>
+            {{-- Mobile Links - Employee --}}
+            @if(auth()->user()->isEmployee())
+                <x-responsive-nav-link :href="route('employees.profile')" :active="request()->routeIs('employees.profile')">
+                    Profil Saya
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('attendances.mine')" :active="request()->routeIs('attendances.mine')">
+                    Absensi Saya
+                </x-responsive-nav-link>
 
-            <x-responsive-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
-                {{ __('Cuti') }}
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('jobs.index')" :active="request()->routeIs('jobs.*')">
-                {{ __('Rekrutmen') }}
-            </x-responsive-nav-link>
+            @endif
         </div>
 
-        <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="px-4">
                 <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
@@ -120,10 +159,9 @@
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
+                    {{ __('Account Settings') }}
                 </x-responsive-nav-link>
 
-                <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-responsive-nav-link :href="route('logout')"

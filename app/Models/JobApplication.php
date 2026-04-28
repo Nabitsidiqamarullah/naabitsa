@@ -11,6 +11,7 @@ class JobApplication extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'user_id', // Tambahkan ini agar store() di controller lancar
         'job_vacancy_id',
         'name',
         'email',
@@ -31,10 +32,21 @@ class JobApplication extends Model
         'expected_salary' => 'decimal:2'
     ];
 
-    // Relasi
-    public function vacancy()
+    /**
+     * PERBAIKAN: Nama fungsi diganti jadi jobVacancy agar sinkron dengan 
+     * Controller JobApplicationController::with('jobVacancy')
+     */
+    public function jobVacancy()
     {
         return $this->belongsTo(JobVacancy::class, 'job_vacancy_id');
+    }
+
+    /**
+     * Relasi ke User (Pemilik Lamaran)
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     // Scope
@@ -49,14 +61,15 @@ class JobApplication extends Model
             ->where('interview_date', '>=', now());
     }
 
-    // Accessor
+    // Accessor untuk tampilan status yang lebih cantik
     public function getStatusBadgeAttribute()
     {
         $badges = [
+            'pending' => 'bg-yellow-100 text-yellow-800',
             'applied' => 'bg-blue-100 text-blue-800',
             'screening' => 'bg-yellow-100 text-yellow-800',
-            'interview' => 'bg-purple-100 text-purple-800',
-            'test' => 'bg-indigo-100 text-indigo-800',
+            'shortlisted' => 'bg-indigo-100 text-indigo-800',
+            'interviewed' => 'bg-purple-100 text-purple-800',
             'accepted' => 'bg-green-100 text-green-800',
             'rejected' => 'bg-red-100 text-red-800',
         ];
@@ -66,6 +79,6 @@ class JobApplication extends Model
 
     public function getFormattedExpectedSalaryAttribute()
     {
-        return number_format($this->expected_salary, 0);
+        return number_format($this->expected_salary, 0, ',', '.');
     }
 }

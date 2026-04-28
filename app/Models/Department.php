@@ -9,13 +9,13 @@ class Department extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'name',
-        'description',
-    ];
+    protected $fillable = ['name', 'code', 'description'];
 
-    public function positions()
+    /**
+     * Karyawan yang tergabung di divisi ini (berdasarkan nama divisi)
+     */
+    public function employees()
     {
-        return $this->hasMany(Position::class);
+        return $this->hasMany(Employee::class, 'department', 'name');
     }
 }

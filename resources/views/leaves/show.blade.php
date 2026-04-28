@@ -1,183 +1,143 @@
 @extends('layouts.app')
 
 @section('header')
-Detail Pengajuan Cuti
+    {{ Request::is('*/create') ? 'Ajukan Cuti Baru' : 'Detail Pengajuan Cuti' }}
 @endsection
 
 @section('content')
-<div class="bg-white shadow sm:rounded-lg">
-    <div class="px-4 py-5 sm:p-6">
-        <!-- Header with Actions -->
-        <div class="md:flex md:items-center md:justify-between md:space-x-4 xl:border-b xl:pb-6">
+<div class="bg-white shadow sm:rounded-lg overflow-hidden">
+    
+    {{-- MODE 1: DETAIL & PERSETUJUAN (Saat Admin/User klik "Lihat") --}}
+    @if(!Request::is('*/create') && isset($leave))
+        <div class="px-4 py-5 sm:px-6 flex justify-between items-center border-b border-gray-200 bg-gray-50">
             <div>
-                <h2 class="text-2xl font-bold text-gray-900">
-                    @if($leave->employee)
-                        {{ $leave->employee->name }}
-                        <p class="mt-2 text-sm text-gray-500">{{ $leave->employee->department }} - {{ $leave->employee->position }}</p>
-                    @else
-                        <span class="text-red-600">Data Karyawan Tidak Ditemukan</span>
-                        <p class="mt-2 text-sm text-gray-500">Karyawan mungkin sudah dihapus atau dipindahkan</p>
-                    @endif
-                </h2>
+                <h3 class="text-lg font-medium leading-6 text-gray-900">Informasi Pengajuan Cuti</h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">Data detail pengajuan dari karyawan.</p>
             </div>
-            <div class="mt-4 flex space-x-3 md:mt-0">
-                @if($leave->status === 'tertunda' && (auth()->user()->isAdmin() || auth()->id() == $leave->employee_id))
-                    <a href="{{ route('leaves.edit', $leave) }}" class="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                        <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                        </svg>
-                        Ubah
-                    </a>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {{ $leave->status_badge }}">
+                {{ $leave->status_label }}
+            </span>
+        </div>
+
+        <div class="px-4 py-5 sm:p-6">
+            <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Nama Karyawan</dt>
+                    <dd class="mt-1 text-sm text-gray-900 font-bold">
+                        {{-- Memastikan nama muncul walaupun relasi error --}}
+                        {{ $leave->employee->name ?? 'Karyawan ID: '.$leave->employee_id }}
+                    </dd>
+                </div>
+                
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Tipe Cuti</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ $leave->type_label }}</dd>
+                </div>
+
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Periode</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        @if($leave->start_date && $leave->end_date)
+                            {{ $leave->start_date->format('d M Y') }} - {{ $leave->end_date->format('d M Y') }}
+                        @else
+                            <span class="text-red-500 italic">Tanggal tidak valid</span>
+                        @endif
+                        <span class="ml-2 text-indigo-600 font-semibold">({{ $leave->duration }} Hari)</span>
+                    </dd>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Alasan Karyawan</dt>
+                    <dd class="mt-1 text-sm text-gray-900 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        "{{ $leave->reason ?? 'Tidak ada alasan.' }}"
+                    </dd>
+                </div>
+
+                @if($leave->rejection_reason)
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-red-500">Alasan Penolakan</dt>
+                    <dd class="mt-1 text-sm text-red-700 bg-red-50 p-3 rounded-md border border-red-100">
+                        {{ $leave->rejection_reason }}
+                    </dd>
+                </div>
                 @endif
-                @if($leave->status === 'tertunda' && (auth()->user()->isAdmin() || auth()->id() == $leave->employee_id))
-                    <form action="{{ route('leaves.destroy', $leave) }}" method="POST" class="inline">
+            </dl>
+
+            {{-- TOMBOL PERSETUJUAN (Hanya muncul untuk Admin/Super Admin jika status Pending) --}}
+            @if(auth()->user()->role !== 'employee' && in_array(strtolower($leave->status), ['pending', 'tertunda']))
+                <div class="mt-8 flex items-center gap-4 border-t pt-6">
+                    <form action="{{ route('leaves.approve', $leave) }}" method="POST">
                         @csrf
-                        @method('DELETE')
-                        <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')" class="inline-flex justify-center rounded-md border border-transparent bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
-                            <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                            </svg>
-                            Hapus
+                        <button type="submit" class="inline-flex items-center rounded-md bg-green-600 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-700 transition">
+                            Setujui Pengajuan
                         </button>
                     </form>
-                @endif
-            </div>
+                    
+                    <button onclick="rejectWithReason()" class="inline-flex items-center rounded-md bg-red-600 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 transition">
+                        Tolak Pengajuan
+                    </button>
+
+                    <form id="reject-form" action="{{ route('leaves.reject', $leave) }}" method="POST" class="hidden">
+                        @csrf
+                        <input type="hidden" name="rejection_reason" id="rejection_input">
+                    </form>
+                </div>
+            @endif
         </div>
 
-        <!-- Cuti Status -->
-        <div class="mt-6 border-b border-gray-200 pb-6">
-            <h3 class="text-lg font-medium text-gray-900">Status Pengajuan</h3>
-            <div class="mt-4">
-                @php
-                $statusClasses = [
-                    'tertunda' => 'bg-yellow-100 text-yellow-800',
-                    'disetujui' => 'bg-green-100 text-green-800',
-                    'ditolak' => 'bg-red-100 text-red-800',
-                    '' => 'bg-gray-100 text-gray-800' // Default fallback
-                ];
-                $statusLabels = [
-                    'tertunda' => 'Tertunda',
-                    'disetujui' => 'Disetujui',
-                    'ditolak' => 'Ditolak',
-                    '' => 'Tidak Diketahui' // Default fallback
-                ];
-                @endphp
-                <span class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium {{ $statusClasses[$leave->status ?? ''] }}">
-                    {{ $statusLabels[$leave->status ?? ''] }}
-                </span>
-            </div>
+    {{-- MODE 2: FORM AJUKAN CUTI (Saat klik "Ajukan Cuti") --}}
+    @else
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">Form Pengajuan Cuti Baru</h3>
         </div>
+        <div class="px-4 py-5 sm:p-6">
+            <form action="{{ route('leaves.store') }}" method="POST">
+                @csrf
+                <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Tipe Cuti</label>
+                        <select name="type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            <option value="annual">Tahunan</option>
+                            <option value="sick">Sakit</option>
+                            <option value="maternity">Melahirkan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Tanggal Mulai</label>
+                        <input type="date" name="start_date" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Tanggal Selesai</label>
+                        <input type="date" name="end_date" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Alasan</label>
+                        <textarea name="reason" rows="3" required placeholder="Tulis alasan cuti Anda..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700">
+                            Kirim Pengajuan Cuti
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    @endif
 
-        <!-- Cuti Details -->
-        <div class="mt-6 border-b border-gray-200 pb-6">
-            <h3 class="text-lg font-medium text-gray-900">Detail Cuti</h3>
-            <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Tipe Cuti</dt>
-                    <dd class="mt-1 text-sm text-gray-900">
-                        @php
-                        $typeLabels = [
-                            'annual' => 'Tahunan',
-                            'sick' => 'Sakit',
-                            'maternity' => 'Melahirkan',
-                            'paternity' => 'Cuti Ayah',
-                            'unpaid' => 'Cuti Tanpa Gaji',
-                            'marriage' => 'Menikah',
-                            'other' => 'Lainnya',
-                            '' => 'Tidak Diketahui'
-                        ];
-                        @endphp
-                        {{ $typeLabels[$leave->type ?? ''] ?? 'Tidak Diketahui' }}
-                    </dd>
-                </div>
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Durasi</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $leave->duration ?? 0 }} hari</dd>
-                </div>
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Tanggal Mulai</dt>
-                    <dd class="mt-1 text-sm text-gray-900">
-                        @if($leave->start_date)
-                            {{ $leave->start_date->format('d F Y') }}
-                        @else
-                            <span class="text-gray-500">-</span>
-                        @endif
-                    </dd>
-                </div>
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Tanggal Selesai</dt>
-                    <dd class="mt-1 text-sm text-gray-900">
-                        @if($leave->end_date)
-                            {{ $leave->end_date->format('d F Y') }}
-                        @else
-                            <span class="text-gray-500">-</span>
-                        @endif
-                    </dd>
-                </div>
-            </dl>
-        </div>
-
-        <!-- Reason and Attachment -->
-        <div class="mt-6 border-b border-gray-200 pb-6">
-            <h3 class="text-lg font-medium text-gray-900">Alasan dan Dokumen</h3>
-            <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6">
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Alasan Cuti</dt>
-                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ $leave->reason }}</dd>
-                </div>
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Lampiran</dt>
-                    <dd class="mt-1 text-sm text-gray-900">
-                        @if($leave->attachment_path)
-                        <a href="{{ asset('storage/' . $leave->attachment_path) }}" target="_blank" class="text-indigo-600 hover:text-indigo-900">
-                            {{ basename($leave->attachment_path) }}
-                        </a>
-                        @else
-                        <span class="text-gray-500">Tidak ada lampiran</span>
-                        @endif
-                    </dd>
-                </div>
-            </dl>
-        </div>
-
-        <!-- Approval Information -->
-        @if($leave->status !== 'tertunda')
-        <div class="mt-6 border-b border-gray-200 pb-6">
-            <h3 class="text-lg font-medium text-gray-900">Informasi Persetujuan</h3>
-            <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6">
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Disetujui/Ditolak Oleh</dt>
-                    <dd class="mt-1 text-sm text-gray-900">{{ $leave->approved_by ? $leave->approver->name : '-' }}</dd>
-                </div>
-                @if($leave->status === 'ditolak')
-                <div>
-                    <dt class="text-sm font-medium text-gray-500">Alasan Penolakan</dt>
-                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ $leave->rejection_reason ?: 'Tidak ada alasan' }}</dd>
-                </div>
-                @endif
-            </dl>
-        </div>
-        @endif
-    </div>
-
-    <!-- Footer -->
-    <div class="bg-gray-50 px-4 py-4 sm:px-6">
-        <div class="flex justify-between">
-            <a href="{{ route('leaves.index') }}" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-                </svg>
-                Kembali
-            </a>
-            <div class="text-sm text-gray-500">
-                @if($leave->created_at)
-                    <p>Dibuat pada: {{ $leave->created_at->format('d F Y H:i') }}</p>
-                    @if($leave->updated_at && $leave->updated_at->ne($leave->created_at))
-                        <p>Diperbarui pada: {{ $leave->updated_at->format('d F Y H:i') }}</p>
-                    @endif
-                @endif
-            </div>
-        </div>
+    <div class="bg-gray-50 px-4 py-3 text-right sm:px-6 border-t border-gray-200">
+        <a href="{{ route('leaves.index') }}" class="text-sm font-medium text-gray-600 hover:text-indigo-600"> Kembali ke Daftar</a>
     </div>
 </div>
+
+<script>
+function rejectWithReason() {
+    const reason = prompt("Silakan masukkan alasan penolakan cuti ini:");
+    if (reason !== null && reason.trim() !== "") {
+        document.getElementById('rejection_input').value = reason;
+        document.getElementById('reject-form').submit();
+    } else if (reason !== null) {
+        alert("Alasan penolakan wajib diisi!");
+    }
+}
+</script>
 @endsection

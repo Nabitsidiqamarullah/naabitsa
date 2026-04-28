@@ -10,46 +10,50 @@ use Illuminate\Support\Facades\Storage;
 class JobApplicationController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Tampilan Daftar Lamaran
      */
-    public function index()
+    public function index(Request $request)
     {
-        $applications = JobApplication::with('jobVacancy')
-            ->when(request('search'), function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
-                });
-            })
-            ->when(request('status'), function ($query, $status) {
-                $query->where('status', $status);
-            })
-            ->when(request('job_vacancy_id'), function ($query, $jobId) {
-                $query->where('job_vacancy_id', $jobId);
-            })
-            ->latest()
-            ->paginate(10);
+        $query = JobApplication::with('jobVacancy');
 
-        $vacancies = JobVacancy::where('status', 'published')->get();
+        if (!auth()->user()->isAdmin()) {
+            $query->where('user_id', auth()->id());
+        }
+
+        $query->when($request->search, function ($q, $search) {
+            $q->where(function ($inner) use ($search) {
+                $inner->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%");
+            });
+        })
+        ->when($request->status, function ($q, $status) {
+            $q->where('status', $status);
+        });
+
+        $applications = $query->latest()->paginate(10);
+        
+        // Menggunakan 'active' sesuai database kamu
+        $vacancies = JobVacancy::where('status', 'active')->get();
 
         return view('applications.index', compact('applications', 'vacancies'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Form Tambah Lamaran
      */
-    public function create()
+    public function create(Request $request)
     {
-        $vacancies = JobVacancy::where('status', 'published')
+        $jobs = JobVacancy::where('status', 'active')
             ->where('end_date', '>=', now())
             ->get();
 
-        return view('applications.form', compact('vacancies'));
+        $selectedJobId = $request->query('job');
+
+        return view('applications.form', compact('jobs', 'selectedJobId'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan Lamaran Baru
      */
     public function store(Request $request)
     {
@@ -59,145 +63,91 @@ class JobApplicationController extends Controller
             'email' => 'required|email|max:255',
             'phone' => 'required|string|max:20',
             'cover_letter' => 'required|string',
-            'resume' => 'required|file|mimes:pdf,doc,docx|max:2048',
-            'additional_documents' => 'nullable|array',
-            'additional_documents.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'resume' => 'required|file|mimes:pdf|max:2048',
             'expected_salary' => 'required|numeric|min:0',
         ]);
 
-        // Upload resume
         $resumePath = $request->file('resume')->store('resumes', 'public');
 
-        // Upload additional documents if any
-        $additionalDocs = [];
-        if ($request->hasFile('additional_documents')) {
-            foreach ($request->file('additional_documents') as $file) {
-                $additionalDocs[] = $file->store('additional_documents', 'public');
-            }
-        }
-
         JobApplication::create([
+            'user_id' => auth()->id(), 
             'job_vacancy_id' => $validated['job_vacancy_id'],
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'cover_letter' => $validated['cover_letter'],
             'resume_path' => $resumePath,
-            'additional_documents' => $additionalDocs,
             'expected_salary' => $validated['expected_salary'],
-            'status' => 'pending',
+            'status' => 'pending', 
         ]);
 
-        return redirect()
-            ->route('applications.index')
-            ->with('success', 'Lamaran pekerjaan berhasil dikirim');
+        return redirect()->route('applications.index')->with('success', 'Lamaran Anda berhasil dikirim!');
     }
 
     /**
-     * Display the specified resource.
+     * INI YANG TADI HILANG: Menampilkan Detail Lamaran
      */
     public function show(JobApplication $application)
     {
+        // Proteksi: Hanya admin atau pemilik lamaran yang bisa lihat
+        if (!auth()->user()->isAdmin() && $application->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        // Load relasi lowongan agar detailnya muncul
+        $application->load('jobVacancy');
+
         return view('applications.show', compact('application'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Form Edit Lamaran
      */
     public function edit(JobApplication $application)
     {
-        $vacancies = JobVacancy::where('status', 'published')->get();
-        return view('applications.form', compact('application', 'vacancies'));
+        if (!auth()->user()->isAdmin() && $application->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $jobs = JobVacancy::where('status', 'active')->get();
+        return view('applications.form', compact('application', 'jobs'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update Lamaran
      */
     public function update(Request $request, JobApplication $application)
     {
-        $validated = $request->validate([
-            'job_vacancy_id' => 'required|exists:job_vacancies,id',
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|string|max:20',
-            'cover_letter' => 'required|string',
-            'resume' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
-            'additional_documents' => 'nullable|array',
-            'additional_documents.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'expected_salary' => 'required|numeric|min:0',
-            'status' => 'required|in:pending,shortlisted,interviewed,rejected,hired',
-            'notes' => 'nullable|string',
-            'interview_date' => 'nullable|date',
-            'interviewer' => 'nullable|string|max:255',
-        ]);
-
-        // Update resume if new file uploaded
-        if ($request->hasFile('resume')) {
-            // Delete old resume
-            Storage::disk('public')->delete($application->resume_path);
-            // Upload new resume
-            $resumePath = $request->file('resume')->store('resumes', 'public');
-            $validated['resume_path'] = $resumePath;
+        if (!auth()->user()->isAdmin() && $application->user_id !== auth()->id()) {
+            abort(403);
         }
 
-        // Update additional documents if new files uploaded
-        if ($request->hasFile('additional_documents')) {
-            // Delete old documents
-            foreach ($application->additional_documents as $doc) {
-                Storage::disk('public')->delete($doc);
-            }
-            // Upload new documents
-            $additionalDocs = [];
-            foreach ($request->file('additional_documents') as $file) {
-                $additionalDocs[] = $file->store('additional_documents', 'public');
-            }
-            $validated['additional_documents'] = $additionalDocs;
+        $input = $request->all();
+        
+        if (!auth()->user()->isAdmin()) {
+            unset($input['status'], $input['notes'], $input['interview_date']);
         }
 
-        $application->update($validated);
+        $application->update($input);
 
-        return redirect()
-            ->route('applications.index')
-            ->with('success', 'Lamaran pekerjaan berhasil diperbarui');
+        return redirect()->route('applications.index')->with('success', 'Data berhasil diperbarui');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus Lamaran
      */
     public function destroy(JobApplication $application)
     {
-        // Delete files
-        Storage::disk('public')->delete($application->resume_path);
-        foreach ($application->additional_documents as $doc) {
-            Storage::disk('public')->delete($doc);
+        if (!auth()->user()->isAdmin()) {
+            abort(403);
         }
 
+        if ($application->resume_path) {
+            Storage::disk('public')->delete($application->resume_path);
+        }
+        
         $application->delete();
 
-        return redirect()
-            ->route('applications.index')
-            ->with('success', 'Lamaran pekerjaan berhasil dihapus');
-    }
-
-    public function scheduleInterview(Request $request, JobApplication $application)
-    {
-        $validated = $request->validate([
-            'interview_date' => 'required|date|after:now',
-            'interviewer' => 'required|string|max:255',
-            'notes' => 'nullable|string',
-        ]);
-
-        $application->update([
-            'status' => 'interviewed',
-            'interview_date' => $validated['interview_date'],
-            'interviewer' => $validated['interviewer'],
-            'notes' => $validated['notes'],
-        ]);
-
-        // TODO: Send email notification to applicant
-
-        return redirect()
-            ->route('applications.show', $application)
-            ->with('success', 'Jadwal interview berhasil diatur');
+        return redirect()->route('applications.index')->with('success', 'Lamaran berhasil dihapus');
     }
 }

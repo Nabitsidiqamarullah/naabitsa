@@ -6,26 +6,40 @@
 
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
-    <form action="{{ isset($employee) ? route('employees.update', $employee) : route('employees.store') }}" method="POST" class="space-y-8 divide-y divide-gray-200">
+    <form action="{{ isset($employee) ? route('employees.update', $employee) : route('employees.store') }}" method="POST" class="space-y-8 divide-y divide-gray-200" enctype="multipart/form-data">
         @csrf
         @if(isset($employee))
         @method('PUT')
         @endif
 
-        <!-- Tabs -->
-        <div class="border-b border-gray-200">
-            <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
-                <button type="button" class="border-indigo-500 text-indigo-600 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'personal'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'personal', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'personal' }">Data Pribadi</button>
-                <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'employment'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'employment', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'employment' }">Data Kepegawaian</button>
-                <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'financial'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'financial', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'financial' }">Data Keuangan</button>
-            </nav>
-        </div>
+        <!-- Form Sections (Vertical Layout) -->
 
-        <!-- Tab Panels -->
+            <!-- Tab Panels -->
         <div class="px-6 py-6">
+            
+            <!-- Global Errors (if any unmapped errors exist) -->
+            @if ($errors->any())
+            <div class="mb-6 rounded-md bg-red-50 p-4 border border-red-200">
+                <div class="flex">
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-red-800">Terdapat {{ $errors->count() }} kesalahan saat menyimpan:</h3>
+                        <div class="mt-2 text-sm text-red-700">
+                            <ul class="list-disc pl-5 space-y-1">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <!-- Personal Information -->
-            <div x-show="activeTab === 'personal'">
+            <div class="mb-10">
+                <h3 class="text-lg font-bold border-b pb-2 mb-6 text-gray-800">1. Data Pribadi</h3>
                 <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                    
                     <div class="sm:col-span-3">
                         <label for="employee_id" class="block text-sm font-medium text-gray-700">ID Karyawan</label>
                         <div class="mt-1">
@@ -99,11 +113,43 @@
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="password" class="block text-sm font-medium text-gray-700">Kata Sandi</label>
+                        <div class="mt-1">
+                            <input type="password" name="password" id="password" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('password') ? 'border-red-300 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500' }}">
+                        </div>
+                        @error('password')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700">Konfirmasi Kata Sandi</label>
+                        <div class="mt-1">
+                            <input type="password" name="password_confirmation" id="password_confirmation" class="block w-full rounded-md shadow-sm sm:text-sm">
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-6">
+                        <label for="role" class="block text-sm font-medium text-gray-700">Hak Akses (Role)</label>
+                        <div class="mt-1">
+                            <select name="role" id="role" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('role') ? 'border-red-300 text-red-900 focus:border-red-500' : 'border-gray-300 focus:border-indigo-500' }}">
+                                <option value="employee" {{ old('role', isset($employee) && $employee->user ? $employee->user->role : '') == 'employee' ? 'selected' : '' }}>Pegawai Biasa (Karyawan)</option>
+                                <option value="admin" {{ old('role', isset($employee) && $employee->user ? $employee->user->role : '') == 'admin' ? 'selected' : '' }}>Admin HR</option>
+                            </select>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Pilih 'Admin HR' jika karyawan ini bertugas mengelola sistem (menyetujui cuti, dll).</p>
+                        @error('role')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
             <!-- Employment Information -->
-            <div x-show="activeTab === 'employment'" x-cloak>
+            <div class="mb-10">
+                <h3 class="text-lg font-bold border-b pb-2 mb-6 mt-12 text-gray-800">2. Data Kepegawaian</h3>
                 <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                     <div class="sm:col-span-3">
                         <label for="department" class="block text-sm font-medium text-gray-700">Departemen</label>
@@ -156,11 +202,33 @@
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="employment_status" class="block text-sm font-medium text-gray-700">Status Kontrak</label>
+                        <div class="mt-1">
+                            <select name="employment_status" id="employment_status" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('employment_status') ? 'border-red-300 text-red-900 focus:border-red-500' : 'border-gray-300 focus:border-indigo-500' }}">
+                                <option value="">Pilih Status Pekerjaan</option>
+                                <option value="pkwt" {{ old('employment_status', $employee->employment_status ?? '') == 'pkwt' ? 'selected' : '' }}>PKWT (Kontrak)</option>
+                                <option value="pkwtt" {{ old('employment_status', $employee->employment_status ?? '') == 'pkwtt' ? 'selected' : '' }}>PKWTT (Tetap)</option>
+                                <option value="magang" {{ old('employment_status', $employee->employment_status ?? '') == 'magang' ? 'selected' : '' }}>Magang</option>
+                                <option value="freelance" {{ old('employment_status', $employee->employment_status ?? '') == 'freelance' ? 'selected' : '' }}>Freelance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="contract_end_date" class="block text-sm font-medium text-gray-700">Tgl Berakhir Kontrak</label>
+                        <div class="mt-1">
+                            <input type="date" name="contract_end_date" id="contract_end_date" value="{{ old('contract_end_date', isset($employee) && $employee->contract_end_date ? $employee->contract_end_date->format('Y-m-d') : '') }}" class="block w-full rounded-md shadow-sm sm:text-sm border-gray-300 focus:border-indigo-500">
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Hanya diisi jika status PKWT atau Magang.</p>
+                    </div>
                 </div>
             </div>
 
             <!-- Financial Information -->
-            <div x-show="activeTab === 'financial'" x-cloak>
+            <div class="mb-10">
+                <h3 class="text-lg font-bold border-b pb-2 mb-6 mt-12 text-gray-800">3. Data Keuangan</h3>
                 <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                     <div class="sm:col-span-3">
                         <label for="base_salary" class="block text-sm font-medium text-gray-700">Gaji Pokok</label>
@@ -229,6 +297,40 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Documents Information -->
+            <div class="mb-10">
+                <h3 class="text-lg font-bold border-b pb-2 mb-6 mt-12 text-gray-800">4. Dokumen Digital</h3>
+                <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                    <div class="sm:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700">KTP Karyawan</label>
+                        <div class="mt-1">
+                            <input type="file" name="ktp_document" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">Format: JPG, PNG, PDF (Maks. 2MB).</p>
+                        @if(isset($employee) && $employee->hasMedia('ktp'))
+                            <p class="mt-2 text-sm text-green-600 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Dokumen KTP sudah terunggah. (Upload file baru untuk mengganti)
+                            </p>
+                        @endif
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700">Ijazah Terakhir</label>
+                        <div class="mt-1">
+                            <input type="file" name="ijazah_document" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">Format: JPG, PNG, PDF (Maks. 2MB).</p>
+                        @if(isset($employee) && $employee->hasMedia('ijazah'))
+                            <p class="mt-2 text-sm text-green-600 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Dokumen Ijazah sudah terunggah. (Upload file baru untuk mengganti)
+                            </p>
+                        @endif
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="px-6 py-4 bg-gray-50 flex items-center justify-end space-x-3">
@@ -241,12 +343,6 @@
 </div>
 
 @push('scripts')
-<script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('employeeForm', () => ({
-            activeTab: 'personal'
-        }))
-    })
-</script>
+<!-- Alpine.js form scripts removed for vertical layout -->
 @endpush
 @endsection

@@ -5,67 +5,74 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
-class Employee extends Model
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class Employee extends Model implements HasMedia
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, LogsActivity, InteractsWithMedia;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'base_salary', 'department', 'position', 'status'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->useLogName('employee');
+    }
 
     protected $fillable = [
         'employee_id',
+        'user_id',
         'name',
         'email',
         'phone',
         'address',
         'birth_date',
-        'join_date',
         'gender',
-        'position',
         'department',
-        'base_salary',
+        'position',
+        'join_date',
         'status',
+        'employment_status',
+        'contract_end_date',
+        'base_salary',
         'bank_name',
         'bank_account',
-        'tax_id',
+        'npwp',
         'bpjs_tk',
-        'bpjs_kes',
+        'bpjs_kes'
     ];
 
     protected $casts = [
         'birth_date' => 'date',
         'join_date' => 'date',
+        'contract_end_date' => 'date',
         'base_salary' => 'decimal:2',
     ];
 
-    // Relasi ke tabel lain
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function attendances()
     {
         return $this->hasMany(Attendance::class);
     }
 
-    public function payrolls()
-    {
-        return $this->hasMany(Payroll::class);
-    }
+
 
     public function leaves()
     {
-        return $this->hasMany(Leave::class);
+        return $this->hasMany(Leave::class, 'employee_id');
     }
 
-    // Accessor
-    public function getFullNameAttribute()
-    {
-        return $this->name;
-    }
-
-    // Scope untuk filter
     public function scopeActive($query)
     {
-        return $query->where('status', 'active');
-    }
-
-    public function scopeByDepartment($query, $department)
-    {
-        return $query->where('department', $department);
+        return $query->where('status', 'aktif');
     }
 }

@@ -12,7 +12,6 @@ class UserController extends Controller
     public function index()
     {
         $users = User::orderBy('role')->paginate(15);
-
         return view('users.index', compact('users'));
     }
 
@@ -26,7 +25,8 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['admin', 'user'])],
+            // Mengizinkan role yang sesuai dengan value di form
+            'role' => ['required', Rule::in(['super_admin', 'admin', 'employee'])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -50,7 +50,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => ['required', Rule::in(['admin', 'user'])],
+            'role' => ['required', Rule::in(['super_admin', 'admin', 'employee'])],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -71,7 +71,6 @@ class UserController extends Controller
         }
 
         $user->delete();
-
         return redirect()->route('users.index')->with('success', 'Akun pengguna berhasil dihapus.');
     }
 }

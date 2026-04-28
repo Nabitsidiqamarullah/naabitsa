@@ -7,7 +7,6 @@ Detail Lowongan Kerja
 @section('content')
 <div class="bg-white shadow sm:rounded-lg">
     <div class="px-4 py-5 sm:p-6">
-        <!-- Header -->
         <div class="sm:flex sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-2xl font-bold text-gray-900">{{ $job->title }}</h3>
@@ -33,24 +32,26 @@ Detail Lowongan Kerja
             </div>
         </div>
 
-        <!-- Status -->
         <div class="mt-6">
             @php
             $statusClasses = [
-            'aktif' => 'bg-green-100 text-green-800',
-            'tidak_aktif' => 'bg-red-100 text-red-800',
+                'active' => 'bg-green-100 text-green-800',
+                'aktif' => 'bg-green-100 text-green-800',
+                'inactive' => 'bg-red-100 text-red-800',
+                'tidak_aktif' => 'bg-red-100 text-red-800',
             ];
             $statusLabels = [
-            'aktif' => 'Aktif',
-            'tidak_aktif' => 'Tidak Aktif',
+                'active' => 'Aktif',
+                'aktif' => 'Aktif',
+                'inactive' => 'Tidak Aktif',
+                'tidak_aktif' => 'Tidak Aktif',
             ];
             @endphp
-            <span class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium {{ $statusClasses[$job->status] }}">
-                {{ $statusLabels[$job->status] }}
+            <span class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium {{ $statusClasses[$job->status] ?? 'bg-gray-100 text-gray-800' }}">
+                {{ $statusLabels[$job->status] ?? $job->status }}
             </span>
         </div>
 
-        <!-- Basic Information -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <h3 class="text-lg font-medium text-gray-900">Informasi Dasar</h3>
             <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -67,13 +68,13 @@ Detail Lowongan Kerja
                     <dd class="mt-1 text-sm text-gray-900">
                         @php
                         $employmentTypes = [
-                        'full_time' => 'Full Time',
-                        'part_time' => 'Part Time',
-                        'contract' => 'Contract',
-                        'internship' => 'Internship'
+                            'full_time' => 'Full Time',
+                            'part_time' => 'Part Time',
+                            'contract' => 'Contract',
+                            'internship' => 'Internship'
                         ];
                         @endphp
-                        {{ $employmentTypes[$job->employment_type] }}
+                        {{ $employmentTypes[$job->employment_type] ?? $job->employment_type }}
                     </dd>
                 </div>
                 <div>
@@ -83,7 +84,6 @@ Detail Lowongan Kerja
             </dl>
         </div>
 
-        <!-- Job Details -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <h3 class="text-lg font-medium text-gray-900">Detail Pekerjaan</h3>
             <div class="mt-4 space-y-6">
@@ -98,7 +98,6 @@ Detail Lowongan Kerja
             </div>
         </div>
 
-        <!-- Gaji and Schedule -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <h3 class="text-lg font-medium text-gray-900">Gaji dan Jadwal</h3>
             <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
@@ -111,13 +110,12 @@ Detail Lowongan Kerja
                 <div>
                     <dt class="text-sm font-medium text-gray-500">Periode Lamaran</dt>
                     <dd class="mt-1 text-sm text-gray-900">
-                        {{ $job->start_date->format('d F Y') }} - {{ $job->end_date->format('d F Y') }}
+                        {{ optional($job->start_date)->format('d F Y') ?? '-' }} - {{ optional($job->end_date)->format('d F Y') ?? '-' }}
                     </dd>
                 </div>
             </dl>
         </div>
 
-        <!-- Lamaran Kerja -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <div class="sm:flex sm:items-center sm:justify-between">
                 <div>
@@ -162,22 +160,26 @@ Detail Lowongan Kerja
                                     <td class="whitespace-nowrap py-4 px-3 text-sm text-gray-500">
                                         @php
                                         $applicationStatusClasses = [
-                                        'tertunda' => 'bg-yellow-100 text-yellow-800',
-                                        'shortlisted' => 'bg-blue-100 text-blue-800',
-                                        'interviewed' => 'bg-purple-100 text-purple-800',
-                                        'accepted' => 'bg-green-100 text-green-800',
-                                        'ditolak' => 'bg-red-100 text-red-800',
+                                            'pending' => 'bg-yellow-100 text-yellow-800',
+                                            'tertunda' => 'bg-yellow-100 text-yellow-800',
+                                            'shortlisted' => 'bg-blue-100 text-blue-800',
+                                            'interviewed' => 'bg-purple-100 text-purple-800',
+                                            'accepted' => 'bg-green-100 text-green-800',
+                                            'rejected' => 'bg-red-100 text-red-800',
+                                            'ditolak' => 'bg-red-100 text-red-800',
                                         ];
                                         $applicationStatusLabels = [
-                                        'tertunda' => 'Tertunda',
-                                        'shortlisted' => 'Shortlisted',
-                                        'interviewed' => 'Interviewed',
-                                        'accepted' => 'Diterima',
-                                        'ditolak' => 'Ditolak',
+                                            'pending' => 'Tertunda',
+                                            'tertunda' => 'Tertunda',
+                                            'shortlisted' => 'Shortlisted',
+                                            'interviewed' => 'Interviewed',
+                                            'accepted' => 'Diterima',
+                                            'rejected' => 'Ditolak',
+                                            'ditolak' => 'Ditolak',
                                         ];
                                         @endphp
-                                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $applicationStatusClasses[$application->status] }}">
-                                            {{ $applicationStatusLabels[$application->status] }}
+                                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $applicationStatusClasses[$application->status] ?? 'bg-gray-100 text-gray-800' }}">
+                                            {{ $applicationStatusLabels[$application->status] ?? $application->status }}
                                         </span>
                                     </td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6 md:pr-0">
@@ -203,7 +205,6 @@ Detail Lowongan Kerja
             @endif
         </div>
 
-        <!-- Additional Information -->
         <div class="mt-8 border-t border-gray-200 pt-8">
             <div class="text-sm text-gray-500">
                 <p>Dibuat pada: {{ $job->created_at->format('d F Y H:i') }}</p>

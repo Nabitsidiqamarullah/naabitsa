@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 class JobVacancyController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Tampilkan daftar lowongan.
      */
     public function index()
     {
@@ -27,7 +27,12 @@ class JobVacancyController extends Controller
                 $query->where('employment_type', $type);
             })
             ->when(request('status'), function ($query, $status) {
-                $query->where('status', $status);
+                // Mapping pencarian jika filter menggunakan format database
+                $searchStatus = $status;
+                if($status == 'aktif') $searchStatus = 'active';
+                if($status == 'tidak_aktif') $searchStatus = 'inactive';
+                
+                $query->where('status', $searchStatus);
             })
             ->latest()
             ->paginate(10);
@@ -36,7 +41,7 @@ class JobVacancyController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Form tambah lowongan.
      */
     public function create()
     {
@@ -44,7 +49,7 @@ class JobVacancyController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan lowongan baru.
      */
     public function store(Request $request)
     {
@@ -60,8 +65,11 @@ class JobVacancyController extends Controller
             'employment_type' => 'required|in:full_time,part_time,contract,internship',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:aktif,tidak_aktif',
         ]);
+
+        // LOGIKA PENERJEMAH: Mengubah input Blade ke format Database (Enum)
+        $validated['status'] = ($validated['status'] == 'aktif') ? 'active' : 'inactive';
 
         JobVacancy::create($validated);
 
@@ -71,7 +79,7 @@ class JobVacancyController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Detail lowongan.
      */
     public function show(JobVacancy $job)
     {
@@ -80,7 +88,7 @@ class JobVacancyController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Form edit lowongan.
      */
     public function edit(JobVacancy $job)
     {
@@ -88,7 +96,7 @@ class JobVacancyController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update data lowongan.
      */
     public function update(Request $request, JobVacancy $job)
     {
@@ -104,8 +112,11 @@ class JobVacancyController extends Controller
             'employment_type' => 'required|in:full_time,part_time,contract,internship',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:aktif,tidak_aktif',
         ]);
+
+        // LOGIKA PENERJEMAH: Mengubah input Blade ke format Database (Enum)
+        $validated['status'] = ($validated['status'] == 'aktif') ? 'active' : 'inactive';
 
         $job->update($validated);
 
@@ -115,7 +126,7 @@ class JobVacancyController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus lowongan.
      */
     public function destroy(JobVacancy $job)
     {

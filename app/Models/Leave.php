@@ -2,88 +2,93 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class Leave extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes, HasFactory, LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['status'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->useLogName('leave');
+    }
 
     protected $fillable = [
-        'employee_id',
-        'type',
-        'start_date',
-        'end_date',
-        'duration',
-        'reason',
-        'attachment_path',
-        'status',
-        'approved_by',
+        'employee_id', 
+        'type', 
+        'start_date', 
+        'end_date', 
+        'duration', 
+        'reason', 
+        'status', 
+        'approved_by', 
         'rejection_reason'
     ];
 
+    // PENTING: Supaya format() di View tidak error
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
     ];
 
-    // Relasi
+    /**
+     * Relasi ke model Employee
+     * Pastikan tabel employees memiliki kolom 'id'
+     */
     public function employee()
     {
-        return $this->belongsTo(Employee::class);
+        return $this->belongsTo(Employee::class, 'employee_id')->withDefault([
+            'name' => 'Karyawan Tidak Terdaftar'
+        ]);
     }
 
-    public function approver()
+    /**
+     * Accessor untuk Label Status
+     */
+    public function getStatusLabelAttribute()
     {
-        return $this->belongsTo(User::class, 'approved_by');
+        $status = strtolower($this->status ?? 'pending');
+        if (in_array($status, ['pending', 'tertunda'])) return 'Tertunda';
+        if (in_array($status, ['disetujui', 'approved'])) return 'Disetujui';
+        if (in_array($status, ['ditolak', 'rejected'])) return 'Ditolak';
+        return ucfirst($status);
     }
 
-    // Scope
-    public function scopePending($query)
-    {
-        return $query->where('status', 'pending');
-    }
-
-    public function scopeApproved($query)
-    {
-        return $query->where('status', 'approved');
-    }
-
-    public function scopeRejected($query)
-    {
-        return $query->where('status', 'rejected');
-    }
-
-    public function scopeByType($query, $type)
-    {
-        return $query->where('type', $type);
-    }
-
-    // Accessor
+    /**
+     * Accessor untuk Warna Badge Status
+     */
     public function getStatusBadgeAttribute()
     {
-        $badges = [
-            'pending' => 'bg-yellow-100 text-yellow-800',
-            'approved' => 'bg-green-100 text-green-800',
-            'rejected' => 'bg-red-100 text-red-800',
+        $status = strtolower($this->status ?? 'pending');
+        if (in_array($status, ['pending', 'tertunda'])) return 'bg-yellow-100 text-yellow-800';
+        if (in_array($status, ['disetujui', 'approved'])) return 'bg-green-100 text-green-800';
+        return 'bg-red-100 text-red-800';
+    }
+
+    /**
+     * Accessor untuk Label Tipe Cuti
+     */
+    public function getTypeLabelAttribute()
+    {
+        $types = [
+            'annual' => 'Cuti Tahunan',
+            'sick' => 'Sakit',
+            'maternity' => 'Melahirkan',
+            'paternity' => 'Cuti Ayah',
+            'marriage' => 'Menikah',
+            'unpaid' => 'Tanpa Bayaran',
+            'important_reason' => 'Alasan Penting',
+            'other' => 'Lainnya',
         ];
 
-        return $badges[$this->status] ?? 'bg-gray-100 text-gray-800';
-    }
-
-    public function getIsApprovedAttribute()
-    {
-        return $this->status === 'approved';
-    }
-
-    public function getIsRejectedAttribute()
-    {
-        return $this->status === 'rejected';
-    }
-
-    public function getIsPendingAttribute()
-    {
-        return $this->status === 'pending';
+        return $types[$this->type] ?? ucfirst(str_replace('_', ' ', $this->type));
     }
 }

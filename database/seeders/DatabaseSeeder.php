@@ -28,12 +28,7 @@ class DatabaseSeeder extends Seeder
             ]);
         });
 
-        // Create payrolls (3 months of payroll per employee)
-        \App\Models\Employee::all()->each(function ($employee) {
-            \App\Models\Payroll::factory(3)->create([
-                'employee_id' => $employee->id,
-            ]);
-        });
+
 
         // Create job vacancies
         \App\Models\JobVacancy::factory(20)->create();
