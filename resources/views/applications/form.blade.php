@@ -105,7 +105,13 @@
 
                 @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
                 <div class="mt-6 bg-yellow-50 p-4 rounded-md border border-yellow-200">
-                    <h3 class="text-lg font-medium text-yellow-800">Panel Review HRD</h3>
+                    <div class="flex justify-between items-center border-b border-yellow-200 pb-3 mb-4">
+                        <h3 class="text-lg font-medium text-yellow-800">Panel Review HRD</h3>
+                        <button type="button" onclick="openWhatsApp()" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-5.824 4.74-10.563 10.573-10.563 2.823.001 5.474 1.1 7.466 3.092 1.993 1.992 3.093 4.643 3.092 7.466-.001 5.823-4.74 10.563-10.573 10.563z"/></svg>
+                            Hubungi via WhatsApp
+                        </button>
+                    </div>
                     <div class="mt-4 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
                         <div>
                             <label for="status" class="block text-sm font-medium text-gray-700">Status Seleksi</label>
@@ -131,6 +137,15 @@
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" 
                                 placeholder="Tuliskan feedback interview atau alasan penolakan/penerimaan...">{{ old('notes', $application->notes ?? '') }}</textarea>
                         </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="wa_message_preview" class="block text-sm font-medium text-gray-700 flex justify-between">
+                                <span>Preview Pesan WhatsApp (Bisa diedit sebelum kirim)</span>
+                                <span class="text-xs text-indigo-600 font-normal">Otomatis berubah sesuai Status & Jadwal</span>
+                            </label>
+                            <textarea id="wa_message_preview" rows="8" 
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm bg-gray-50"></textarea>
+                        </div>
                     </div>
                 </div>
                 @endif
@@ -147,4 +162,74 @@
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Generate initial message on load
+    generateWaMessage();
+
+    // Listen to changes to update the preview automatically
+    document.getElementById('status').addEventListener('change', generateWaMessage);
+    document.getElementById('interview_date').addEventListener('change', generateWaMessage);
+    document.getElementById('name').addEventListener('input', generateWaMessage);
+});
+
+function generateWaMessage() {
+    let name = document.getElementById('name').value || '[Nama Pelamar]';
+    let statusDropdown = document.getElementById('status');
+    let statusText = statusDropdown.options[statusDropdown.selectedIndex].text;
+    let interviewDate = document.getElementById('interview_date').value;
+    
+    let companyName = "{{ config('app.name', 'Perusahaan Kami') }}";
+    let message = "";
+
+    if (statusDropdown.value === 'rejected') {
+        message = `Halo Kak ${name},\n\nTerima kasih telah mengikuti proses rekrutmen di ${companyName}.\n\nSetelah melalui proses seleksi, saat ini kami belum dapat melanjutkan Kakak ke tahap berikutnya.\nKami sangat mengapresiasi waktu dan ketertarikan Kakak untuk bergabung bersama kami.\n\nSemoga sukses untuk perjalanan karier Kakak ke depannya 🙏`;
+    } else {
+        message = `Halo Kak ${name},\n\nTerima kasih telah mengikuti proses rekrutmen di ${companyName}.\n\nKami ingin menginformasikan bahwa Kakak telah lolos ke tahap selanjutnya, yaitu ${statusText.toLowerCase()}`;
+        
+        if (interviewDate) {
+            let dateObj = new Date(interviewDate);
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            let dayName = days[dateObj.getDay()];
+            let dateNum = dateObj.getDate();
+            let monthName = months[dateObj.getMonth()];
+            let year = dateObj.getFullYear();
+            let hours = String(dateObj.getHours()).padStart(2, '0');
+            let minutes = String(dateObj.getMinutes()).padStart(2, '0');
+            
+            message += `\n\n📅 Hari/Tanggal: ${dayName}, ${dateNum} ${monthName} ${year}`;
+            message += `\n🕒 Waktu: ${hours}:${minutes} WIB`;
+            message += `\n📍 Lokasi: Jl Tundagan No. 87A Linggajaya, Kec. Mangkubumi, Kab. Tasikmalaya, Jawa Barat, 46181`;
+        }
+        
+        message += `\n\nMohon konfirmasi kehadiran Kakak.\n\nTerima kasih 🙏`;
+    }
+
+    document.getElementById('wa_message_preview').value = message;
+}
+
+function openWhatsApp() {
+    let phone = document.getElementById('phone').value;
+    
+    if (!phone) {
+        alert("Nomor WhatsApp/Telepon pelamar belum diisi!");
+        return;
+    }
+
+    // Format phone to start with 62
+    phone = phone.replace(/\D/g, '');
+    if (phone.startsWith('0')) {
+        phone = '62' + phone.substring(1);
+    }
+
+    // Get the message directly from the textarea (so edits are preserved)
+    let message = document.getElementById('wa_message_preview').value;
+
+    let waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank');
+}
+</script>
 @endsection

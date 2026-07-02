@@ -50,11 +50,24 @@ Detail Kehadiran
             </div>
 
             <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-5">
-                <dt class="text-sm font-medium text-gray-500">Status</dt>
+                <dt class="text-sm font-medium text-gray-500">Status Masuk</dt>
                 <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                     <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $attendance->status === 'present' ? 'bg-green-100 text-green-800' : ($attendance->status === 'late' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
-                        {{ ucfirst($attendance->status) }}
+                        {{ $attendance->status === 'present' ? 'Tepat' : ($attendance->status === 'late' ? 'Terlambat' : ucfirst($attendance->status)) }}
                     </span>
+                </dd>
+            </div>
+
+            <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-5">
+                <dt class="text-sm font-medium text-gray-500">Status Keluar</dt>
+                <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                    @if($attendance->checkout_status)
+                        <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $attendance->checkout_status === 'cukup' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                            {{ ucfirst($attendance->checkout_status) }}
+                        </span>
+                    @else
+                        -
+                    @endif
                 </dd>
             </div>
 

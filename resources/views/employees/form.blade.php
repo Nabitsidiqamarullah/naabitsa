@@ -50,7 +50,7 @@
                         @enderror
                     </div>
 
-                    <div class="sm:col-span-4">
+                    <div class="sm:col-span-3">
                         <label for="name" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
                         <div class="mt-1">
                             <input type="text" name="name" id="name" value="{{ old('name', $employee->name ?? '') }}" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('name') ? 'border-red-300 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500' }}">
@@ -115,6 +115,52 @@
                     </div>
 
                     <div class="sm:col-span-3">
+                        <label for="blood_type" class="block text-sm font-medium text-gray-700">Golongan Darah</label>
+                        <div class="mt-1">
+                            <select name="blood_type" id="blood_type" class="block w-full rounded-md shadow-sm sm:text-sm border-gray-300 focus:border-indigo-500">
+                                <option value="">Pilih Gol. Darah</option>
+                                <option value="A" {{ old('blood_type', $employee->blood_type ?? '') == 'A' ? 'selected' : '' }}>A</option>
+                                <option value="B" {{ old('blood_type', $employee->blood_type ?? '') == 'B' ? 'selected' : '' }}>B</option>
+                                <option value="AB" {{ old('blood_type', $employee->blood_type ?? '') == 'AB' ? 'selected' : '' }}>AB</option>
+                                <option value="O" {{ old('blood_type', $employee->blood_type ?? '') == 'O' ? 'selected' : '' }}>O</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="marital_status" class="block text-sm font-medium text-gray-700">Status Pernikahan</label>
+                        <div class="mt-1">
+                            <select name="marital_status" id="marital_status" class="block w-full rounded-md shadow-sm sm:text-sm border-gray-300 focus:border-indigo-500">
+                                <option value="">Pilih Status</option>
+                                <option value="lajang" {{ old('marital_status', $employee->marital_status ?? '') == 'lajang' ? 'selected' : '' }}>Lajang</option>
+                                <option value="menikah" {{ old('marital_status', $employee->marital_status ?? '') == 'menikah' ? 'selected' : '' }}>Menikah</option>
+                                <option value="cerai" {{ old('marital_status', $employee->marital_status ?? '') == 'cerai' ? 'selected' : '' }}>Cerai</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="parents_name" class="block text-sm font-medium text-gray-700">Nama Orang Tua</label>
+                        <div class="mt-1">
+                            <input type="text" name="parents_name" id="parents_name" value="{{ old('parents_name', $employee->parents_name ?? '') }}" class="block w-full rounded-md shadow-sm sm:text-sm border-gray-300 focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="role" class="block text-sm font-medium text-gray-700">Hak Akses (Role)</label>
+                        <div class="mt-1">
+                            <select name="role" id="role" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('role') ? 'border-red-300 text-red-900 focus:border-red-500' : 'border-gray-300 focus:border-indigo-500' }}">
+                                <option value="employee" {{ old('role', isset($employee) && $employee->user ? $employee->user->role : '') == 'employee' ? 'selected' : '' }}>Pegawai Biasa (Karyawan)</option>
+                                <option value="admin" {{ old('role', isset($employee) && $employee->user ? $employee->user->role : '') == 'admin' ? 'selected' : '' }}>Admin HR</option>
+                            </select>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Pilih 'Admin HR' jika karyawan ini bertugas mengelola sistem.</p>
+                        @error('role')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="sm:col-span-3">
                         <label for="password" class="block text-sm font-medium text-gray-700">Kata Sandi</label>
                         <div class="mt-1">
                             <input type="password" name="password" id="password" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('password') ? 'border-red-300 text-red-900 placeholder-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500' }}">
@@ -127,23 +173,10 @@
                     <div class="sm:col-span-3">
                         <label for="password_confirmation" class="block text-sm font-medium text-gray-700">Konfirmasi Kata Sandi</label>
                         <div class="mt-1">
-                            <input type="password" name="password_confirmation" id="password_confirmation" class="block w-full rounded-md shadow-sm sm:text-sm">
+                            <input type="password" name="password_confirmation" id="password_confirmation" class="block w-full rounded-md shadow-sm sm:text-sm border-gray-300 focus:border-indigo-500">
                         </div>
                     </div>
 
-                    <div class="sm:col-span-6">
-                        <label for="role" class="block text-sm font-medium text-gray-700">Hak Akses (Role)</label>
-                        <div class="mt-1">
-                            <select name="role" id="role" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('role') ? 'border-red-300 text-red-900 focus:border-red-500' : 'border-gray-300 focus:border-indigo-500' }}">
-                                <option value="employee" {{ old('role', isset($employee) && $employee->user ? $employee->user->role : '') == 'employee' ? 'selected' : '' }}>Pegawai Biasa (Karyawan)</option>
-                                <option value="admin" {{ old('role', isset($employee) && $employee->user ? $employee->user->role : '') == 'admin' ? 'selected' : '' }}>Admin HR</option>
-                            </select>
-                        </div>
-                        <p class="mt-1 text-xs text-gray-500">Pilih 'Admin HR' jika karyawan ini bertugas mengelola sistem (menyetujui cuti, dll).</p>
-                        @error('role')
-                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
                 </div>
             </div>
 
@@ -222,6 +255,17 @@
                             <input type="date" name="contract_end_date" id="contract_end_date" value="{{ old('contract_end_date', isset($employee) && $employee->contract_end_date ? $employee->contract_end_date->format('Y-m-d') : '') }}" class="block w-full rounded-md shadow-sm sm:text-sm border-gray-300 focus:border-indigo-500">
                         </div>
                         <p class="mt-1 text-xs text-gray-500">Hanya diisi jika status PKWT atau Magang.</p>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="leave_quota" class="block text-sm font-medium text-gray-700">Kuota Cuti Spesifik (Opsional)</label>
+                        <div class="mt-1">
+                            <input type="number" name="leave_quota" id="leave_quota" value="{{ old('leave_quota', $employee->leave_quota ?? '') }}" placeholder="Misal: 15" min="0" class="block w-full rounded-md shadow-sm sm:text-sm {{ $errors->has('leave_quota') ? 'border-red-300 text-red-900 focus:border-red-500' : 'border-gray-300 focus:border-indigo-500' }}">
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Kosongkan untuk mengikuti kuota default dari perusahaan.</p>
+                        @error('leave_quota')
+                        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>

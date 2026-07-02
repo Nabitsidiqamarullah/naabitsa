@@ -30,7 +30,10 @@ class Leave extends Model
         'reason', 
         'status', 
         'approved_by', 
-        'rejection_reason'
+        'rejection_reason',
+        'attachment',
+        'delegate_to',
+        'delegate_task'
     ];
 
     // PENTING: Supaya format() di View tidak error

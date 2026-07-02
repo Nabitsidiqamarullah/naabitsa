@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\WorkSetting;
+use App\Exports\AttendanceRecapExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AttendanceController extends Controller
 {
@@ -233,9 +236,13 @@ class AttendanceController extends Controller
             }
         }
 
+        $workEndTime = $setting->work_end_time ?? '17:00';
+        $isSufficient = now()->format('H:i:s') >= $workEndTime;
+
         $attendance->update([
-            'clock_out'    => now()->format('H:i'),
-            'location_out' => $validated['latitude'] . ',' . $validated['longitude'],
+            'clock_out'       => now()->format('H:i'),
+            'location_out'    => $validated['latitude'] . ',' . $validated['longitude'],
+            'checkout_status' => $isSufficient ? 'cukup' : 'kurang',
         ]);
 
         return response()->json(['message' => 'Berhasil clock out', 'data' => $attendance]);
@@ -321,6 +328,162 @@ class AttendanceController extends Controller
             'recapData', 'summary', 'departments',
             'month', 'year', 'department', 'workDays'
         ));
+    }
+
+    /**
+     * Export rekap absensi ke format PDF
+     */
+    public function exportRecapPdf(Request $request)
+    {
+        $month     = $request->input('month', now()->month);
+        $year      = $request->input('year', now()->year);
+        $department = $request->input('department');
+
+        // Ambil semua karyawan aktif (dengan filter divisi jika ada)
+        $employeeQuery = Employee::active()->with([
+            'attendances' => function ($q) use ($month, $year) {
+                $q->whereMonth('date', $month)->whereYear('date', $year);
+            }
+        ]);
+
+        if ($department) {
+            $employeeQuery->where('department', $department);
+        }
+
+        $employees = $employeeQuery->orderBy('name')->get();
+
+        // Hitung hari kerja efektif
+        $startDate = Carbon::create($year, $month, 1)->startOfMonth();
+        $endDate   = Carbon::create($year, $month, 1)->endOfMonth();
+        $workDays  = 0;
+        for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
+            if (!$d->isWeekend()) {
+                $workDays++;
+            }
+        }
+
+        // Bangun data rekap
+        $recapData = $employees->map(function ($employee) {
+            $attendances = $employee->attendances;
+
+            $present  = $attendances->where('status', 'present')->count();
+            $late     = $attendances->where('status', 'late')->count();
+            $absent   = $attendances->where('status', 'absent')->count();
+            $leave    = $attendances->where('status', 'leave')->count();
+            $sick     = $attendances->where('status', 'sick')->count();
+
+            $totalMinutes = $attendances->sum(function ($a) {
+                if ($a->clock_in && $a->clock_out) {
+                    return $a->clock_in->diffInMinutes($a->clock_out);
+                }
+                return 0;
+            });
+            $totalHours = round($totalMinutes / 60, 1);
+
+            return [
+                'employee'   => $employee,
+                'present'    => $present,
+                'late'       => $late,
+                'absent'     => $absent,
+                'leave'      => $leave,
+                'sick'       => $sick,
+                'total_hours'=> $totalHours,
+                'total_days' => $present + $late,
+            ];
+        });
+
+        // Ringkasan keseluruhan
+        $summary = [
+            'total_present'  => $recapData->sum('present'),
+            'total_late'     => $recapData->sum('late'),
+            'total_absent'   => $recapData->sum('absent'),
+            'total_leave'    => $recapData->sum('leave'),
+            'total_sick'     => $recapData->sum('sick'),
+            'total_hours'    => $recapData->sum('total_hours'),
+        ];
+
+        $pdf = Pdf::loadView('attendances.recap-pdf', compact(
+            'recapData', 'summary', 'month', 'year', 'department', 'workDays'
+        ))->setPaper('a4', 'landscape');
+
+        $filename = 'Rekap-Absensi-' . Carbon::create($year, $month, 1)->format('M-Y') . '.pdf';
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Export rekap absensi ke format Excel
+     */
+    public function exportRecapExcel(Request $request)
+    {
+        $month     = $request->input('month', now()->month);
+        $year      = $request->input('year', now()->year);
+        $department = $request->input('department');
+
+        // Ambil semua karyawan aktif (dengan filter divisi jika ada)
+        $employeeQuery = Employee::active()->with([
+            'attendances' => function ($q) use ($month, $year) {
+                $q->whereMonth('date', $month)->whereYear('date', $year);
+            }
+        ]);
+
+        if ($department) {
+            $employeeQuery->where('department', $department);
+        }
+
+        $employees = $employeeQuery->orderBy('name')->get();
+
+        // Hitung hari kerja efektif
+        $startDate = Carbon::create($year, $month, 1)->startOfMonth();
+        $endDate   = Carbon::create($year, $month, 1)->endOfMonth();
+        $workDays  = 0;
+        for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
+            if (!$d->isWeekend()) {
+                $workDays++;
+            }
+        }
+
+        // Bangun data rekap
+        $recapData = $employees->map(function ($employee) {
+            $attendances = $employee->attendances;
+
+            $present  = $attendances->where('status', 'present')->count();
+            $late     = $attendances->where('status', 'late')->count();
+            $absent   = $attendances->where('status', 'absent')->count();
+            $leave    = $attendances->where('status', 'leave')->count();
+            $sick     = $attendances->where('status', 'sick')->count();
+
+            $totalMinutes = $attendances->sum(function ($a) {
+                if ($a->clock_in && $a->clock_out) {
+                    return $a->clock_in->diffInMinutes($a->clock_out);
+                }
+                return 0;
+            });
+            $totalHours = round($totalMinutes / 60, 1);
+
+            return [
+                'employee'   => $employee,
+                'present'    => $present,
+                'late'       => $late,
+                'absent'     => $absent,
+                'leave'      => $leave,
+                'sick'       => $sick,
+                'total_hours'=> $totalHours,
+                'total_days' => $present + $late,
+            ];
+        });
+
+        // Ringkasan keseluruhan
+        $summary = [
+            'total_present'  => $recapData->sum('present'),
+            'total_late'     => $recapData->sum('late'),
+            'total_absent'   => $recapData->sum('absent'),
+            'total_leave'    => $recapData->sum('leave'),
+            'total_sick'     => $recapData->sum('sick'),
+            'total_hours'    => $recapData->sum('total_hours'),
+        ];
+
+        $filename = 'Rekap-Absensi-' . Carbon::create($year, $month, 1)->format('M-Y') . '.xlsx';
+        return Excel::download(new AttendanceRecapExport($recapData, $summary, $month, $year, $workDays, $department), $filename);
     }
 
     /**

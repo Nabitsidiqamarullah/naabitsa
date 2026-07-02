@@ -15,6 +15,7 @@ class Attendance extends Model
         'clock_in',
         'clock_out',
         'status',
+        'checkout_status',
         'notes',
         'location_in',
         'location_out',

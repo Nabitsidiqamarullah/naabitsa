@@ -79,9 +79,9 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                            <span class="font-medium text-gray-900">{{ $application->jobVacancy->title }}</span>
-                                            <div class="text-xs text-gray-400">{{ $application->jobVacancy->department }}</div>
+                                        <td class="px-3 py-4 text-sm text-gray-500 max-w-[220px] break-words">
+                                            <span class="font-medium text-gray-900 block">{{ $application->jobVacancy->title }}</span>
+                                            <div class="text-xs text-gray-400 mt-0.5">{{ $application->jobVacancy->department }}</div>
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                             {{ $application->created_at->translatedFormat('d M Y') }}

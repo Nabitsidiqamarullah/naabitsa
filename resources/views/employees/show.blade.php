@@ -8,7 +8,7 @@ Detail Karyawan
 <div class="bg-white shadow sm:rounded-lg" x-data="{ activeTab: 'personal' }">
     <!-- Header -->
     <div class="px-4 py-5 sm:px-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center">
                 <div class="h-16 w-16 flex-shrink-0">
                     <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-gray-500">
@@ -44,8 +44,8 @@ Detail Karyawan
     </div>
 
     <!-- Tabs -->
-    <div class="border-b border-gray-200">
-        <nav class="-mb-px flex space-x-8 px-6" aria-label="Tabs">
+    <div class="border-b border-gray-200 overflow-x-auto">
+        <nav class="-mb-px flex space-x-8 px-4 sm:px-6 min-w-max" aria-label="Tabs">
             <button type="button" class="border-indigo-500 text-indigo-600 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'personal'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'personal', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'personal' }">Data Pribadi</button>
             <button type="button" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium" x-on:click="activeTab = 'employment'" x-bind:class="{ 'border-indigo-500 text-indigo-600': activeTab === 'employment', 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700': activeTab !== 'employment' }">Data Kepegawaian</button>
 
@@ -84,8 +84,24 @@ Detail Karyawan
                     <dd class="mt-1 text-sm text-gray-900">{{ $employee->birth_date->format('d F Y') }}</dd>
                 </div>
                 <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Umur</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->age }} Tahun</dd>
+                </div>
+                <div class="sm:col-span-1">
                     <dt class="text-sm font-medium text-gray-500">Jenis Kelamin</dt>
                     <dd class="mt-1 text-sm text-gray-900">{{ $employee->gender === 'male' ? 'Laki-laki' : 'Perempuan' }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Golongan Darah</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->blood_type ?? '-' }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Status Pernikahan</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->marital_status ? ucfirst($employee->marital_status) : '-' }}</dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Nama Orang Tua</dt>
+                    <dd class="mt-1 text-sm text-gray-900">{{ $employee->parents_name ?? '-' }}</dd>
                 </div>
             </dl>
         </div>
@@ -117,6 +133,17 @@ Detail Karyawan
                     <dt class="text-sm font-medium text-gray-500">Status Pekerjaan</dt>
                     <dd class="mt-1 text-sm text-gray-900">
                         {{ $employee->employment_status ? strtoupper($employee->employment_status) : '-' }}
+                    </dd>
+                </div>
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Kuota Cuti Tahunan</dt>
+                    <dd class="mt-1 text-sm text-gray-900">
+                        {{ $employee->available_leave_quota }} Hari
+                        @if(is_null($employee->leave_quota))
+                            <span class="text-xs text-gray-400 ml-1">(Default Perusahaan)</span>
+                        @else
+                            <span class="text-xs text-blue-500 ml-1">(Khusus)</span>
+                        @endif
                     </dd>
                 </div>
                 <div class="sm:col-span-1">

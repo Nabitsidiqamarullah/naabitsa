@@ -43,7 +43,7 @@
 
                 <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700">Maksimal Radius (Meter)</label>
-                    <input type="number" name="max_radius_meters" value="{{ old('max_radius_meters', $setting->max_radius_meters) }}" required placeholder="50" min="10" max="5000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <input type="number" name="max_radius_meters" value="{{ old('max_radius_meters', $setting->max_radius_meters) }}" required placeholder="50" min="1" max="5000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                     <p class="mt-1 text-xs text-gray-500">Jarak maksimal karyawan bisa melakukan absen (Clock In/Out) dari titik koordinat kantor.</p>
                 </div>
 
@@ -60,6 +60,23 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Jam Pulang Kerja (Clock Out)</label>
                     <input type="time" name="work_end_time" value="{{ old('work_end_time', $setting->work_end_time ? \Carbon\Carbon::parse($setting->work_end_time)->format('H:i') : '') }}" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+
+                {{-- Lembur & Cuti --}}
+                <div class="sm:col-span-2 mt-4">
+                    <h4 class="text-md font-semibold text-gray-800 border-b pb-2 mb-4">Pengaturan Lembur & Cuti</h4>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tarif Lembur per Jam (Rp)</label>
+                    <input type="number" name="overtime_rate_per_hour" value="{{ old('overtime_rate_per_hour', $setting->overtime_rate_per_hour) }}" placeholder="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <p class="mt-1 text-xs text-gray-500">Tarif lembur per jam yang akan digunakan sebagai dasar perhitungan lembur karyawan.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Kuota Cuti Tahunan (Hari)</label>
+                    <input type="number" name="default_leave_quota" value="{{ old('default_leave_quota', $setting->default_leave_quota ?? 12) }}" required placeholder="12" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <p class="mt-1 text-xs text-gray-500">Jatah cuti default untuk semua karyawan dalam satu tahun.</p>
                 </div>
 
                 <div class="sm:col-span-2 mt-6">

@@ -53,7 +53,7 @@ Daftar Kehadiran
                 <div class="w-full sm:max-w-xs">
                     <select name="status" id="status" class="block w-full rounded-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         <option value="">Semua Status</option>
-                        <option value="present">Hadir</option>
+                        <option value="present">Tepat</option>
                         <option value="late">Terlambat</option>
                         <option value="absent">Tidak Hadir</option>
                     </select>
@@ -71,27 +71,30 @@ Daftar Kehadiran
     </div>
 
     <!-- Table -->
-    <div class="flow-root">
-        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                <table class="min-w-full divide-y divide-gray-300">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Karyawan</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Tanggal</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Clock In</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Clock Out</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
-                            <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Lokasi</th>
-                            <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
-                                <span class="sr-only">Aksi</span>
-                            </th>
-                        </tr>
-                    </thead>
+    <div class="px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col">
+            <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div class="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                    <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                        <table class="min-w-full divide-y divide-gray-300">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 w-48">Karyawan</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Tanggal</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Clock In</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Clock Out</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status Masuk</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status Keluar</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Lokasi</th>
+                                    <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                        <span class="sr-only">Aksi</span>
+                                    </th>
+                                </tr>
+                            </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse($attendances as $attendance)
                         <tr>
-                            <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-0">
+                            <td class="py-4 pl-4 pr-3 text-sm sm:pl-6">
                                 <div class="flex items-center">
                                     <div class="h-10 w-10 flex-shrink-0">
                                         <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-500">
@@ -109,11 +112,24 @@ Daftar Kehadiran
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $attendance->clock_out ? $attendance->clock_out->format('H:i') : '-' }}</td>
                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                 <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $attendance->status === 'present' ? 'bg-green-100 text-green-800' : ($attendance->status === 'late' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
-                                    {{ $attendance->status === 'present' ? 'Hadir' : ($attendance->status === 'late' ? 'Terlambat' : 'Tidak Hadir') }}
+                                    {{ $attendance->status === 'present' ? 'Tepat' : ($attendance->status === 'late' ? 'Terlambat' : 'Tidak Hadir') }}
                                 </span>
                             </td>
-                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $attendance->location_in }}</td>
-                            <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
+                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                @if($attendance->clock_out)
+                                    <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 {{ $attendance->checkout_status === 'cukup' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                        {{ ucfirst($attendance->checkout_status) }}
+                                    </span>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                            <td class="px-3 py-4 text-sm text-gray-500">
+                                <div class="truncate" style="max-width: 150px;" title="{{ $attendance->location_in }}">
+                                    {{ $attendance->location_in }}
+                                </div>
+                            </td>
+                            <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('attendances.show', $attendance) }}" class="text-blue-600 hover:text-blue-900">
                                         <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -140,13 +156,15 @@ Daftar Kehadiran
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="px-3 py-4 text-sm text-gray-500 text-center">Tidak ada data kehadiran</td>
+                            <td colspan="8" class="px-3 py-4 text-sm text-gray-500 text-center">Tidak ada data kehadiran</td>
                         </tr>
                         @endforelse
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
+    </div>
     </div>
 
     <!-- Pagination -->

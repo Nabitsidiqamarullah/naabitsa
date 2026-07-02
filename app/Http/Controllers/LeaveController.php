@@ -88,11 +88,26 @@ class LeaveController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string',
+            'attachment' => 'nullable|file|mimes:pdf,jpeg,png,jpg|max:2048',
+            'delegate_to' => 'nullable|string',
+            'delegate_task' => 'nullable|string',
         ]);
+
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('leave-attachments', 'public');
+        }
 
         $start = Carbon::parse($request->start_date);
         $end = Carbon::parse($request->end_date);
         $duration = $start->diffInDays($end) + 1;
+
+        if ($request->type === 'annual') {
+            $remainingQuota = $employee->remaining_leave_quota;
+            if ($duration > $remainingQuota) {
+                return back()->withInput()->with('error', "Pengajuan gagal. Sisa kuota cuti tahunan Anda: {$remainingQuota} hari, namun Anda mengajukan {$duration} hari.");
+            }
+        }
 
         Leave::create([
             'employee_id' => $employee->id,
@@ -102,6 +117,9 @@ class LeaveController extends Controller
             'duration' => $duration,
             'reason' => $request->reason,
             'status' => 'pending', 
+            'attachment' => $attachmentPath,
+            'delegate_to' => $request->delegate_to,
+            'delegate_task' => $request->delegate_task,
         ]);
 
         if (Auth::user()->role === 'employee') {

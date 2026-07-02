@@ -3,46 +3,62 @@
 @section('content')
 <div class="bg-white shadow sm:rounded-lg p-6">
     {{-- Tombol Clock In/Out --}}
-    <div class="mb-6 flex gap-4">
+    <div class="mb-6 flex flex-col sm:flex-row gap-4">
         <button onclick="clockIn()"
-            class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">
+            class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold w-full sm:w-auto">
             ✅ Absen Masuk
         </button>
         <button onclick="clockOut()"
-            class="bg-red-600 text-white px-6 py-3 rounded-lg font-semibold">
+            class="bg-red-600 text-white px-6 py-3 rounded-lg font-semibold w-full sm:w-auto">
             🚪 Absen Pulang
         </button>
     </div>
 
     {{-- Tabel riwayat --}}
-    <table class="w-full text-sm">
-        <thead>
-            <tr class="bg-gray-100">
-                <th class="p-3 text-left">Tanggal</th>
-                <th class="p-3 text-left">Jam Masuk</th>
-                <th class="p-3 text-left">Jam Pulang</th>
-                <th class="p-3 text-left">Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($attendances as $att)
-            <tr class="border-b hover:bg-gray-50 transition-colors">
-                <td class="p-3">{{ \Carbon\Carbon::parse($att->date)->translatedFormat('d F Y') }}</td>
-                <td class="p-3 font-semibold">{{ $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('H:i') : '-' }}</td>
-                <td class="p-3 font-semibold">{{ $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('H:i') : '-' }}</td>
-                <td class="p-3">
-                    <span class="px-2 py-1 rounded text-xs
-                        {{ $att->status === 'present' ? 'bg-green-100 text-green-700' : '' }}
-                        {{ $att->status === 'late' ? 'bg-yellow-100 text-yellow-700' : '' }}
-                        {{ $att->status === 'absent' ? 'bg-red-100 text-red-700' : '' }}">
-                        {{ $att->status === 'present' ? 'Hadir' : ($att->status === 'late' ? 'Terlambat' : 'Tidak Hadir') }}
-                    </span>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-    {{ $attendances->links() }}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap sm:whitespace-normal">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="p-3 text-left">Tanggal</th>
+                    <th class="p-3 text-left">Jam Masuk</th>
+                    <th class="p-3 text-left">Jam Pulang</th>
+                    <th class="p-3 text-left">Status Masuk</th>
+                    <th class="p-3 text-left">Status Keluar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($attendances as $att)
+                <tr class="border-b hover:bg-gray-50 transition-colors">
+                    <td class="p-3">{{ \Carbon\Carbon::parse($att->date)->translatedFormat('d F Y') }}</td>
+                    <td class="p-3 font-semibold">{{ $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('H:i') : '-' }}</td>
+                    <td class="p-3 font-semibold">{{ $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('H:i') : '-' }}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 rounded text-xs
+                            {{ $att->status === 'present' ? 'bg-green-100 text-green-700' : '' }}
+                            {{ $att->status === 'late' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                            {{ $att->status === 'absent' ? 'bg-red-100 text-red-700' : '' }}
+                            {{ in_array($att->status, ['sick', 'leave']) ? 'bg-blue-100 text-blue-700' : '' }}">
+                            {{ $att->status === 'present' ? 'Tepat' : ($att->status === 'late' ? 'Terlambat' : ucfirst($att->status)) }}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        @if($att->clock_out)
+                            <span class="px-2 py-1 rounded text-xs
+                                {{ $att->checkout_status === 'cukup' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                {{ ucfirst($att->checkout_status) }}
+                            </span>
+                        @else
+                            -
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-4">
+        {{ $attendances->links() }}
+    </div>
 </div>
 
 {{-- Script geolokasi --}}

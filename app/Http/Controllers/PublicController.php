@@ -36,6 +36,7 @@ class PublicController extends Controller
 
     /**
      * Simpan lamaran dari publik — tidak perlu login
+     * Menggunakan Email-based Identification untuk validasi duplikat
      */
     public function applyStore(Request $request, JobVacancy $vacancy)
     {
@@ -59,26 +60,43 @@ class PublicController extends Controller
             'expected_salary.required' => 'Gaji yang diharapkan wajib diisi.',
         ]);
 
-        // Cek apakah email ini sudah pernah melamar posisi yang sama
-        $alreadyApplied = JobApplication::where('job_vacancy_id', $vacancy->id)
+        // =====================================================
+        // VALIDASI EMAIL-BASED IDENTIFICATION
+        // =====================================================
+        
+        // 1. Cek apakah email sudah pernah melamar posisi INI
+        $alreadyAppliedThisJob = JobApplication::where('job_vacancy_id', $vacancy->id)
             ->where('email', $validated['email'])
-            ->exists();
+            ->whereNull('deleted_at') // Exclude soft-deleted records
+            ->first();
 
-        if ($alreadyApplied) {
+        if ($alreadyAppliedThisJob) {
             return back()
                 ->withInput()
-                ->withErrors(['email' => 'Email ini sudah pernah melamar untuk posisi ini.']);
+                ->withErrors([
+                    'email' => 'Email ini sudah pernah melamar untuk posisi ' . $vacancy->title . '. Anda hanya dapat melamar satu kali per posisi.'
+                ]);
         }
+
+        // 2. Optional: Cek riwayat aplikasi email ini di posisi lain
+        $previousApplications = JobApplication::whereHas('jobVacancy', function ($query) {
+            // Cek di lowongan yang masih/sudah aktif
+            $query->where('status', 'active');
+        })
+            ->where('email', $validated['email'])
+            ->whereNull('deleted_at')
+            ->with('jobVacancy:id,title,department')
+            ->get();
 
         // Simpan file CV
         $resumePath = $request->file('resume')->store('resumes', 'public');
 
-        // Simpan lamaran — user_id null karena pelamar eksternal
-        JobApplication::create([
-            'user_id'         => null,
+        // Simpan lamaran dengan email sebagai primary identifier
+        $application = JobApplication::create([
+            'user_id'         => null, // null karena pelamar eksternal
             'job_vacancy_id'  => $vacancy->id,
             'name'            => $validated['name'],
-            'email'           => $validated['email'],
+            'email'           => $validated['email'], // EMAIL sebagai identifier utama
             'phone'           => $validated['phone'],
             'cover_letter'    => $validated['cover_letter'],
             'resume_path'     => $resumePath,
@@ -86,8 +104,19 @@ class PublicController extends Controller
             'status'          => 'pending',
         ]);
 
+        // Persiapan pesan sukses dengan informasi tambahan
+        $successMessage = 'Lamaran Anda berhasil dikirim! Tim HR kami akan menghubungi Anda segera melalui email: ' . $validated['email'];
+
+        // Jika ada aplikasi sebelumnya, tambahkan notifikasi
+        if ($previousApplications->count() > 0) {
+            $otherPositions = $previousApplications->pluck('jobVacancy.title')->implode(', ');
+            $successMessage .= "\n\nCatatan: Email ini juga terdaftar melamar untuk posisi: " . $otherPositions;
+        }
+
         return redirect()
             ->route('public.apply', $vacancy)
-            ->with('success', 'Lamaran Anda berhasil dikirim! Tim HR kami akan menghubungi Anda segera.');
+            ->with('success', $successMessage)
+            ->with('application_email', $validated['email']) // Untuk reference user
+            ->with('has_previous_applications', $previousApplications->count() > 0);
     }
 }

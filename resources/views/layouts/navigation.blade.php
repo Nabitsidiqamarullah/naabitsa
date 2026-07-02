@@ -29,21 +29,54 @@
                     {{-- ADMIN HR: Operasional Harian --}}
                     @if(auth()->user()->isAdmin())
                         <x-nav-link :href="route('employees.index')" :active="request()->routeIs('employees.*')">
-                            Karyawan
-                        </x-nav-link>
-                        <x-nav-link :href="route('attendances.index')" :active="request()->routeIs('attendances.index', 'attendances.create', 'attendances.show', 'attendances.edit')">
-                            Absensi
-                        </x-nav-link>
-                        <x-nav-link :href="route('attendances.recap')" :active="request()->routeIs('attendances.recap')">
-                            Rekap Absensi
-                        </x-nav-link>
-                        <x-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
-                            Cuti
+                            Data Karyawan
                         </x-nav-link>
 
-                        <x-nav-link :href="route('jobs.index')" :active="request()->routeIs('jobs.*')">
-                            Rekrutmen
-                        </x-nav-link>
+                        <x-dropdown align="left" width="48">
+                            <x-slot name="trigger">
+                                <button class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5 transition duration-150 ease-in-out h-16 {{ request()->routeIs('attendances.*') ? 'border-indigo-400 text-gray-900 focus:border-indigo-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:text-gray-700 focus:border-gray-300' }}">
+                                    <span>Absensi</span>
+                                    <svg class="ms-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </x-slot>
+                            <x-slot name="content">
+                                <x-dropdown-link :href="route('attendances.index')">Daftar Absensi</x-dropdown-link>
+                                <x-dropdown-link :href="route('attendances.recap')">Rekap Absensi</x-dropdown-link>
+                            </x-slot>
+                        </x-dropdown>
+
+                        <x-dropdown align="left" width="48">
+                            <x-slot name="trigger">
+                                <button class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5 transition duration-150 ease-in-out h-16 {{ request()->routeIs('leaves.*', 'overtimes.*') ? 'border-indigo-400 text-gray-900 focus:border-indigo-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:text-gray-700 focus:border-gray-300' }}">
+                                    <span>Persetujuan</span>
+                                    <svg class="ms-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </x-slot>
+                            <x-slot name="content">
+                                <x-dropdown-link :href="route('leaves.index')">Persetujuan Cuti</x-dropdown-link>
+                                <x-dropdown-link :href="route('overtimes.index')">Persetujuan Lembur</x-dropdown-link>
+                            </x-slot>
+                        </x-dropdown>
+
+                        <x-dropdown align="left" width="48">
+                            <x-slot name="trigger">
+                                <button class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5 transition duration-150 ease-in-out h-16 {{ request()->routeIs('jobs.*', 'applications.*') ? 'border-indigo-400 text-gray-900 focus:border-indigo-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:text-gray-700 focus:border-gray-300' }}">
+                                    <span>Lowongan Kerja</span>
+                                    <svg class="ms-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </x-slot>
+                            <x-slot name="content">
+                                <x-dropdown-link :href="route('jobs.index')">Daftar Lowongan</x-dropdown-link>
+                                <x-dropdown-link :href="route('applications.index')">Pelamar Kerja</x-dropdown-link>
+                            </x-slot>
+                        </x-dropdown>
+
                         <x-nav-link :href="route('reports.monthly')" :active="request()->routeIs('reports.monthly')">
                             Laporan
                         </x-nav-link>
@@ -59,6 +92,9 @@
                         </x-nav-link>
                         <x-nav-link :href="route('leaves.mine')" :active="request()->routeIs('leaves.mine')">
                             Cuti Saya
+                        </x-nav-link>
+                        <x-nav-link :href="route('overtimes.mine')" :active="request()->routeIs('overtimes.*')">
+                            Lembur Saya
                         </x-nav-link>
 
                     @endif
@@ -137,6 +173,9 @@
                 <x-responsive-nav-link :href="route('leaves.index')" :active="request()->routeIs('leaves.*')">
                     Cuti
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('overtimes.index')" :active="request()->routeIs('overtimes.*')">
+                    Lembur
+                </x-responsive-nav-link>
             @endif
 
             {{-- Mobile Links - Employee --}}
@@ -146,6 +185,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('attendances.mine')" :active="request()->routeIs('attendances.mine')">
                     Absensi Saya
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('overtimes.mine')" :active="request()->routeIs('overtimes.*')">
+                    Lembur Saya
                 </x-responsive-nav-link>
 
             @endif

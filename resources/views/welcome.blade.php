@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{{ config('app.name', 'Sistem HRD') }}</title>
+    <title>{{ config('app.name', 'SIMSDM Dthree') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -22,7 +22,7 @@
             <div class="flex justify-between h-16">
                 <div class="flex">
                     <div class="flex-shrink-0 flex items-center">
-                        <h1 class="text-2xl font-bold text-indigo-600">HRD System</h1>
+                        <h1 class="text-2xl font-bold text-indigo-600">SIMSDM Dthree</h1>
                     </div>
                 </div>
                 <div class="flex items-center">
@@ -44,36 +44,121 @@
     </nav>
 
     <!-- Hero Section -->
-    <div class="relative bg-white overflow-hidden">
-        <div class="max-w-7xl mx-auto">
-            <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
-                <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
-                    <div class="sm:text-center lg:text-left">
-                        <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-                            <span class="block">Sistem Manajemen</span>
-                            <span class="block text-indigo-600">Sumber Daya Manusia</span>
-                        </h1>
-                        <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                            Kelola karyawan, absensi, penggajian, dan rekrutmen dengan lebih efisien menggunakan sistem HRD modern dan terintegrasi.
-                        </p>
-                        <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
-                            <div class="rounded-md shadow">
-                                <a href="{{ route('login') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10">
-                                    Mulai Sekarang
-                                </a>
+    <div class="relative bg-gradient-to-tr from-indigo-50/70 via-white to-purple-50/50 overflow-hidden py-16 lg:py-24 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Left Column (Text & CTA) -->
+                <div class="z-10">
+                    <div class="inline-flex items-center space-x-2 bg-indigo-50 border border-indigo-100 rounded-full px-3 py-1 text-xs font-semibold text-indigo-700 mb-6">
+                        <span class="flex h-2 w-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                        <span>SIMSDM v2.0 Active</span>
+                    </div>
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl leading-tight">
+                        <span class="block">Sistem Manajemen</span>
+                        <span class="block text-indigo-600 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Sumber Daya Manusia</span>
+                    </h1>
+                    <p class="mt-4 text-base text-gray-500 sm:text-lg sm:max-w-xl md:text-xl">
+                        Kelola karyawan, absensi geolokasi, pengajuan cuti & lembur, dan rekrutmen perusahaan secara digital dan efisien dalam satu sistem terintegrasi.
+                    </p>
+                    <div class="mt-8 sm:flex sm:justify-start space-y-3 sm:space-y-0 sm:space-x-4">
+                        <div class="rounded-md shadow">
+                            <a href="{{ route('login') }}" class="w-full flex items-center justify-center px-8 py-4 border border-transparent text-base font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-600/20">
+                                Mulai Sekarang
+                            </a>
+                        </div>
+                        <div>
+                            <a href="#features" class="w-full flex items-center justify-center px-8 py-4 border border-gray-200 text-base font-medium rounded-xl text-indigo-700 bg-white hover:bg-gray-50 transition-colors border-indigo-100 hover:shadow-md">
+                                Pelajari Lebih Lanjut
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (Stunning Dashboard Preview & Floating Glassmorphism Cards) -->
+                <div class="relative flex justify-center lg:justify-end pt-8 lg:pt-0">
+                    <!-- Decorative Radial Gradient Background -->
+                    <div class="absolute -inset-4 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-3xl opacity-20 blur-2xl -z-10 animate-pulse"></div>
+
+                    <!-- Main SaaS Mockup Card -->
+                    <div class="w-full max-w-xl bg-white/90 backdrop-blur-xl border border-white/60 rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+                        <!-- Card Header Mockup -->
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-6">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+                                <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                                <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                                <span class="text-xs font-mono text-gray-400 ml-4">admin.simsdm.dthree</span>
                             </div>
-                            <div class="mt-3 sm:mt-0 sm:ml-3">
-                                <a href="#features" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 md:py-4 md:text-lg md:px-10">
-                                    Pelajari Lebih Lanjut
-                                </a>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-50 text-green-700 border border-green-200">System Online</span>
+                        </div>
+
+                        <!-- Grid Stats Mockup -->
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-gradient-to-br from-indigo-50 to-indigo-100/50 p-4 rounded-xl border border-indigo-100/30">
+                                <span class="text-xs font-medium text-indigo-600/80 uppercase tracking-wider block">Karyawan Aktif</span>
+                                <span class="text-2xl font-bold text-gray-800 mt-1 block">154 Orang</span>
+                                <span class="text-[10px] text-green-600 mt-1 block">&uarr; 12 bulan ini</span>
+                            </div>
+                            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-4 rounded-xl border border-emerald-100/30">
+                                <span class="text-xs font-medium text-emerald-600/80 uppercase tracking-wider block">Hadir Hari Ini</span>
+                                <span class="text-2xl font-bold text-gray-800 mt-1 block">94.2%</span>
+                                <span class="text-[10px] text-gray-500 mt-1 block">145 Tepat Waktu</span>
+                            </div>
+                        </div>
+
+                        <!-- Floating Live Feed Mockup -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between bg-white border border-gray-100 p-3.5 rounded-xl shadow-sm hover:translate-x-1 transition-transform">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-xs">
+                                        AM
+                                    </div>
+                                    <div class="ml-3">
+                                        <p class="text-xs font-bold text-gray-800">Amarullah</p>
+                                        <p class="text-[10px] text-gray-500">Marketing &bull; Clock In 07:54</p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">Tepat Waktu</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-white border border-gray-100 p-3.5 rounded-xl shadow-sm hover:translate-x-1 transition-transform">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center font-bold text-xs">
+                                        SF
+                                    </div>
+                                    <div class="ml-3">
+                                        <p class="text-xs font-bold text-gray-800">Siti Fatimah</p>
+                                        <p class="text-[10px] text-gray-500">Pengajuan Cuti Tahunan &bull; 3 Hari</p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-yellow-100 text-yellow-700">Menunggu</span>
                             </div>
                         </div>
                     </div>
-                </main>
+
+                    <!-- Stunning Floating Accent Cards (Pure Modern SaaS Design) -->
+                    <!-- Active Recruitment Card -->
+                    <div class="absolute -bottom-6 -left-6 bg-white border border-gray-100 p-4 rounded-xl shadow-xl max-w-[180px] hidden sm:block animate-bounce" style="animation-duration: 6s;">
+                        <div class="flex items-center space-x-2">
+                            <span class="p-1.5 bg-purple-100 text-purple-600 rounded-lg">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </span>
+                            <span class="text-xs font-bold text-gray-800">Lowongan Kerja</span>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-2">5 Posisi Sedang Aktif Menerima Pelamar</p>
+                    </div>
+
+                    <!-- Geolocated Verification Card -->
+                    <div class="absolute -top-6 -right-6 bg-white border border-gray-100 p-4 rounded-xl shadow-xl max-w-[190px] hidden sm:block animate-bounce" style="animation-duration: 8s;">
+                        <div class="flex items-center space-x-2">
+                            <span class="p-1.5 bg-green-100 text-green-600 rounded-lg">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                            </span>
+                            <span class="text-xs font-bold text-gray-800">Geolokasi Terverifikasi</span>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-2">Batas radius kehadiran tervalidasi instan.</p>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
-            <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=2850&q=80" alt="Office">
         </div>
     </div>
 
@@ -124,19 +209,19 @@
                     </div>
                 </div>
 
-                <!-- Penggajian -->
+                <!-- Lembur Management -->
                 <div class="bg-white overflow-hidden shadow rounded-lg">
                     <div class="p-6">
                         <div class="flex items-center">
                             <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </div>
-                            <h3 class="ml-4 text-lg font-medium text-gray-900">Penggajian</h3>
+                            <h3 class="ml-4 text-lg font-medium text-gray-900">Manajemen Lembur</h3>
                         </div>
                         <p class="mt-4 text-base text-gray-500">
-                            Otomatisasi penggajian dengan perhitungan yang akurat dan slip gaji digital.
+                            Fasilitas pengajuan lembur yang terintegrasi dengan perhitungan upah otomatis dan fitur persetujuan bertingkat.
                         </p>
                     </div>
                 </div>
@@ -269,14 +354,14 @@
     <div class="bg-indigo-700">
         <div class="max-w-2xl mx-auto text-center py-16 px-4 sm:py-20 sm:px-6 lg:px-8">
             <h2 class="text-3xl font-extrabold text-white sm:text-4xl">
-                <span class="block">Siap untuk meningkatkan</span>
-                <span class="block">manajemen HR Anda?</span>
+                <span class="block">Akses Portal Karyawan</span>
+                <span class="block">PT Dthree Sukses Mulia</span>
             </h2>
             <p class="mt-4 text-lg leading-6 text-indigo-200">
-                Mulai gunakan sistem HRD modern kami dan rasakan perbedaannya.
+                Kelola data kehadiran, pengajuan cuti, dan administrasi kepegawaian Anda melalui sistem terintegrasi ini.
             </p>
-            <a href="{{ route('register') }}" class="mt-8 w-full inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50 sm:w-auto">
-                Daftar Sekarang
+            <a href="{{ route('login') }}" class="mt-8 w-full inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50 sm:w-auto">
+                Masuk Sekarang
             </a>
         </div>
     </div>
@@ -287,9 +372,9 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- Company Info -->
                 <div class="space-y-8">
-                    <h3 class="text-2xl font-bold text-indigo-600">HRD System</h3>
+                    <h3 class="text-2xl font-bold text-indigo-600">SIMSDM Dthree</h3>
                     <p class="text-gray-500 text-base">
-                        Sistem manajemen sumber daya manusia modern untuk membantu perusahaan Anda berkembang.
+                        Sistem manajemen sumber daya manusia PT Dthree Sukses Mulia
                     </p>
                     <div class="flex space-x-6">
                         <a href="#" class="text-gray-400 hover:text-gray-500">
@@ -343,7 +428,7 @@
 
             <div class="mt-12 border-t border-gray-200 pt-8">
                 <div class="flex flex-col md:flex-row justify-between items-center">
-                    <p class="text-base text-gray-400">&copy; {{ date('Y') }} HRD System. Semua hak dilindungi.</p>
+                    <p class="text-base text-gray-400">&copy; {{ date('Y') }} PT Dthree Sukses mulia</p>
                     <div class="mt-4 md:mt-0 flex space-x-6">
                         <a href="#" class="text-gray-400 hover:text-gray-500">Kebijakan Privasi</a>
                         <a href="#" class="text-gray-400 hover:text-gray-500">Syarat Layanan</a>

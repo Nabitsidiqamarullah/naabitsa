@@ -10,110 +10,110 @@
 </div>
 
 <!-- 4 Cards -->
-<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+<div class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
     @if($isAdmin)
         <!-- Total Karyawan -->
         <a href="{{ route('employees.index') }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-indigo-100 truncate">Total Karyawan</p>
-                    <div class="text-3xl font-bold mt-1">{{ $totalKaryawan }}</div>
-                    <p class="text-xs text-indigo-100 mt-2">Karyawan aktif</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-indigo-100 truncate">Total Karyawan</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $totalKaryawan }}</div>
+                    <p class="text-[10px] sm:text-xs text-indigo-100 mt-2">Karyawan aktif</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
             </div>
         </a>
         <!-- Hadir Hari Ini -->
         <a href="{{ route('attendances.index') }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-green-400 to-emerald-600 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-green-100 truncate">Hadir Hari Ini</p>
-                    <div class="text-3xl font-bold mt-1">{{ $hadirHariIni }}</div>
-                    <p class="text-xs text-green-100 mt-2">Telah absen masuk</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-green-100 truncate">Hadir Hari Ini</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $hadirHariIni }}</div>
+                    <p class="text-[10px] sm:text-xs text-green-100 mt-2">Telah absen masuk</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
             </div>
         </a>
         <!-- Cuti Hari Ini -->
         <a href="{{ route('leaves.index') }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-yellow-100 truncate">Sedang Cuti</p>
-                    <div class="text-3xl font-bold mt-1">{{ $cutiHariIni }}</div>
-                    <p class="text-xs text-yellow-100 mt-2">Hari ini</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-yellow-100 truncate">Sedang Cuti</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $cutiHariIni }}</div>
+                    <p class="text-[10px] sm:text-xs text-yellow-100 mt-2">Hari ini</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
             </div>
         </a>
         <!-- Pelamar Masuk -->
         <a href="{{ route('applications.index') }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-blue-400 to-cyan-600 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-blue-100 truncate">Pelamar Baru</p>
-                    <div class="text-3xl font-bold mt-1">{{ $pelamarMasuk }}</div>
-                    <p class="text-xs text-blue-100 mt-2">Menunggu review</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-blue-100 truncate">Pelamar Baru</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $pelamarMasuk }}</div>
+                    <p class="text-[10px] sm:text-xs text-blue-100 mt-2">Menunggu review</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
         </a>
     @else
         <!-- Sisa Cuti -->
         <div class="overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg text-white">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-indigo-100 truncate">Sisa Cuti</p>
-                    <div class="text-3xl font-bold mt-1">{{ $sisaCuti }}</div>
-                    <p class="text-xs text-indigo-100 mt-2">Hari tersedia</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-indigo-100 truncate">Sisa Cuti</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $sisaCuti }}</div>
+                    <p class="text-[10px] sm:text-xs text-indigo-100 mt-2">Hari tersedia</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
         </div>
         <!-- Menunggu Karyawan -->
         <a href="{{ route('leaves.mine', ['status' => 'pending']) }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-orange-400 to-red-500 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-orange-100 truncate">Menunggu</p>
-                    <div class="text-3xl font-bold mt-1">{{ $menunggu }}</div>
-                    <p class="text-xs text-orange-100 mt-2">Pengajuan diproses</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-orange-100 truncate">Menunggu</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $menunggu }}</div>
+                    <p class="text-[10px] sm:text-xs text-orange-100 mt-2">Pengajuan diproses</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
             </div>
         </a>
         <!-- Disetujui (Karyawan) -->
         <a href="{{ route('leaves.mine', ['status' => 'approved']) }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-teal-100 truncate">Disetujui</p>
-                    <div class="text-3xl font-bold mt-1">{{ $disetujui }}</div>
-                    <p class="text-xs text-teal-100 mt-2">Riwayat disetujui</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-teal-100 truncate">Disetujui</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $disetujui }}</div>
+                    <p class="text-[10px] sm:text-xs text-teal-100 mt-2">Riwayat disetujui</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                 </div>
             </div>
         </a>
         <!-- Ditolak (Karyawan) -->
         <a href="{{ route('leaves.mine', ['status' => 'rejected']) }}" class="block overflow-hidden rounded-xl bg-gradient-to-br from-pink-400 to-rose-500 shadow-lg text-white hover:shadow-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer">
-            <div class="p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-pink-100 truncate">Ditolak</p>
-                    <div class="text-3xl font-bold mt-1">{{ $ditolak }}</div>
-                    <p class="text-xs text-pink-100 mt-2">Riwayat ditolak</p>
+            <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between relative">
+                <div class="z-10">
+                    <p class="text-xs sm:text-sm font-medium text-pink-100 truncate">Ditolak</p>
+                    <div class="text-2xl sm:text-3xl font-bold mt-1">{{ $ditolak }}</div>
+                    <p class="text-[10px] sm:text-xs text-pink-100 mt-2">Riwayat ditolak</p>
                 </div>
-                <div class="p-3 bg-white/20 rounded-full">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <div class="p-2 sm:p-3 bg-white/20 rounded-full absolute right-3 top-4 sm:relative sm:top-0 sm:right-0">
+                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </div>
             </div>
         </a>
@@ -132,8 +132,8 @@
                 </div>
                 <a href="{{ route('employees.index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 hover:underline">Lihat Semua &rarr;</a>
             </div>
-            <div class="p-0">
-                <table class="w-full text-sm text-left">
+            <div class="p-0 overflow-x-auto">
+                <table class="w-full text-sm text-left whitespace-nowrap sm:whitespace-normal">
                     <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
                         <tr>
                             <th class="px-6 py-3 font-semibold">Nama</th>
@@ -169,8 +169,8 @@
                 </div>
                 <a href="{{ route('attendances.index') }}" class="text-sm font-medium text-green-600 hover:text-green-800 hover:underline">Lihat Detail &rarr;</a>
             </div>
-            <div class="p-0">
-                <table class="w-full text-sm text-left">
+            <div class="p-0 overflow-x-auto">
+                <table class="w-full text-sm text-left whitespace-nowrap sm:whitespace-normal">
                     <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
                         <tr>
                             <th class="px-6 py-3 font-semibold">Nama</th>
@@ -239,10 +239,20 @@
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         Ajukan Cuti Baru
                     </a>
-                    <a href="{{ route('leaves.mine') }}" class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 rounded-full shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <a href="{{ route('overtimes.create') }}" class="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-full shadow-sm text-sm font-medium text-white bg-gradient-to-r from-teal-400 to-cyan-500 hover:from-teal-500 hover:to-cyan-600">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Lihat Riwayat
+                        Ajukan Lembur Baru
                     </a>
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <a href="{{ route('leaves.mine') }}" class="w-full flex items-center justify-center px-2 py-2 border border-gray-300 rounded-lg shadow-sm text-xs font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Riwayat Cuti
+                        </a>
+                        <a href="{{ route('overtimes.mine') }}" class="w-full flex items-center justify-center px-2 py-2 border border-gray-300 rounded-lg shadow-sm text-xs font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Riwayat Lembur
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

@@ -33,14 +33,35 @@
 
         <!-- Notifikasi Sukses -->
         @if(session('success'))
-        <div class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-start space-x-3">
-            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <div>
-                <p class="text-green-800 font-semibold">Lamaran Berhasil Dikirim!</p>
-                <p class="text-green-700 text-sm mt-1">{{ session('success') }}</p>
+        <div class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 space-y-2">
+            <div class="flex items-start space-x-3">
+                <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div class="flex-1">
+                    <p class="text-green-800 font-semibold">Lamaran Berhasil Dikirim!</p>
+                    <p class="text-green-700 text-sm mt-1">{{ session('success') }}</p>
+                </div>
             </div>
+
+            {{-- Info aplikasi berdasarkan email --}}
+            @if(session('application_email'))
+            <div class="mt-3 pt-3 border-t border-green-200 text-sm">
+                <p class="text-green-700">
+                    <strong>📧 Email Aplikasi:</strong> <code class="bg-green-100 px-2 py-1 rounded">{{ session('application_email') }}</code>
+                </p>
+                <p class="text-green-600 text-xs mt-2">Simpan email ini untuk referensi. Gunakan email yang sama jika ingin mengecek status aplikasi Anda.</p>
+            </div>
+            @endif
+
+            {{-- Notifikasi jika ada aplikasi sebelumnya --}}
+            @if(session('has_previous_applications'))
+            <div class="mt-3 pt-3 border-t border-green-200">
+                <p class="text-blue-700 text-sm">
+                    <strong>ℹ️ Catatan:</strong> Email Anda juga terdaftar melamar untuk posisi lain yang masih terbuka. Anda dapat melacak semua aplikasi melalui email ini.
+                </p>
+            </div>
+            @endif
         </div>
         @endif
 
@@ -93,7 +114,34 @@
             <h2 class="text-xl font-bold text-gray-900 mb-1">Form Lamaran Kerja</h2>
             <p class="text-sm text-gray-500 mb-6">Isi data dengan lengkap dan benar. Semua field bertanda <span class="text-red-500">*</span> wajib diisi.</p>
 
-            @if($errors->any())
+            {{-- Notifikasi Error Email Duplikat --}}
+            @if($errors->has('email') && strpos($errors->first('email'), 'sudah') !== false)
+            <div class="mb-6 bg-red-50 border border-red-300 rounded-xl p-4 flex items-start space-x-3">
+                <svg class="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v2m0 0v-2m0 2h-2m2 0h2M9 7a3 3 0 100 6 3 3 0 000-6zm0 0h6m0 0a9 9 0 0118 0"/>
+                </svg>
+                <div>
+                    <p class="text-red-800 font-semibold">Email Sudah Terdaftar</p>
+                    <p class="text-red-700 text-sm mt-1">{{ $errors->first('email') }}</p>
+                    <p class="text-red-600 text-xs mt-2">
+                        💡 <strong>Tip:</strong> Jika Anda ingin melamar posisi berbeda, silakan gunakan email lain atau hubungi HR kami untuk bantuan.
+                    </p>
+                </div>
+            </div>
+            @endif
+
+            {{-- Notifikasi Error Validasi Lainnya --}}
+            @if($errors->any() && !$errors->has('email'))
+            <div class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
+                <p class="text-red-700 font-semibold text-sm mb-2">Terdapat kesalahan pada form:</p>
+                <ul class="list-disc list-inside text-sm text-red-600 space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @elseif($errors->any())
+            {{-- Tampilkan error email dengan list error lainnya --}}
             <div class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
                 <p class="text-red-700 font-semibold text-sm mb-2">Terdapat kesalahan pada form:</p>
                 <ul class="list-disc list-inside text-sm text-red-600 space-y-1">

@@ -7,6 +7,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\OvertimeController;
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReportController;
@@ -38,6 +39,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'leaves' => 'leave'
     ]);
     
+    Route::get('my-overtimes', [OvertimeController::class, 'myOvertimes'])->name('overtimes.mine');
+    Route::resource('overtimes', OvertimeController::class)->only(['index', 'create', 'store']);
+    
 
 
     // ================================================
@@ -46,6 +50,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin,super_admin')->group(function () {
         Route::resource('employees', EmployeeController::class);
         Route::get('attendances/recap', [AttendanceController::class, 'recap'])->name('attendances.recap');
+        Route::get('attendances/export-recap-pdf', [AttendanceController::class, 'exportRecapPdf'])->name('attendances.export-recap-pdf');
+        Route::get('attendances/export-recap-excel', [AttendanceController::class, 'exportRecapExcel'])->name('attendances.export-recap-excel');
         Route::resource('attendances', AttendanceController::class);
 
         Route::resource('jobs', JobVacancyController::class);
@@ -58,6 +64,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('leaves/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
         Route::post('leaves/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
         
+        // Persetujuan lembur oleh atasan
+        Route::post('overtimes/{overtime}/approve', [OvertimeController::class, 'approve'])->name('overtimes.approve');
+        Route::post('overtimes/{overtime}/reject', [OvertimeController::class, 'reject'])->name('overtimes.reject');
+        
+        // Export Rekap Lembur
+        Route::get('overtimes/export-excel', [OvertimeController::class, 'exportExcel'])->name('overtimes.export-excel');
 
     });
 

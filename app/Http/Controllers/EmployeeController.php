@@ -101,6 +101,10 @@ class EmployeeController extends Controller
             'npwp'          => 'nullable',
             'bpjs_tk'       => 'nullable',
             'bpjs_kes'      => 'nullable',
+            'blood_type'    => 'nullable|string|max:5',
+            'parents_name'  => 'nullable|string|max:255',
+            'marital_status'=> 'nullable|string|in:lajang,menikah,cerai',
+            'leave_quota'   => 'nullable|integer|min:0',
         ]);
 
         // Cek apakah user dengan email tersebut sudah ada
@@ -181,6 +185,10 @@ class EmployeeController extends Controller
             'npwp'          => 'nullable',
             'bpjs_tk'       => 'nullable',
             'bpjs_kes'      => 'nullable',
+            'blood_type'    => 'nullable|string|max:5',
+            'parents_name'  => 'nullable|string|max:255',
+            'marital_status'=> 'nullable|string|in:lajang,menikah,cerai',
+            'leave_quota'   => 'nullable|integer|min:0',
         ]);
 
         // Update user if email or name changed

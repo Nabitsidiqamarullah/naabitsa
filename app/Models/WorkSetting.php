@@ -18,5 +18,7 @@ class WorkSetting extends Model
         'tax_percent',
         'late_deduction',
         'absent_deduction',
+        'overtime_rate_per_hour',
+        'default_leave_quota',
     ];
 }

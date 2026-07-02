@@ -49,6 +49,69 @@ class JobApplication extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * =====================================================
+     * SCOPES UNTUK EMAIL-BASED IDENTIFICATION
+     * =====================================================
+     */
+
+    /**
+     * Scope untuk mencari aplikasi berdasarkan email
+     */
+    public function scopeByEmail($query, $email)
+    {
+        return $query->where('email', $email)->whereNull('deleted_at');
+    }
+
+    /**
+     * Scope untuk cek apakah email sudah melamar untuk vacancy tertentu
+     */
+    public function scopeHasAppliedForVacancy($query, $email, $vacancyId)
+    {
+        return $query->where('email', $email)
+            ->where('job_vacancy_id', $vacancyId)
+            ->whereNull('deleted_at');
+    }
+
+    /**
+     * Scope untuk mendapatkan riwayat aplikasi berdasarkan email
+     */
+    public function scopeApplicationHistory($query, $email)
+    {
+        return $query->where('email', $email)
+            ->whereNull('deleted_at')
+            ->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Scope untuk mencari aplikasi pending berdasarkan email
+     */
+    public function scopePendingByEmail($query, $email)
+    {
+        return $query->where('email', $email)
+            ->where('status', 'pending')
+            ->whereNull('deleted_at');
+    }
+
+    /**
+     * Hitung total aplikasi berdasarkan email
+     */
+    public function scopeCountByEmail($query, $email)
+    {
+        return $query->where('email', $email)->whereNull('deleted_at')->count();
+    }
+
+    /**
+     * Mendapatkan status terakhir aplikasi untuk email tertentu
+     */
+    public function scopeLatestStatusByEmail($query, $email)
+    {
+        return $query->where('email', $email)
+            ->whereNull('deleted_at')
+            ->orderBy('created_at', 'desc')
+            ->first();
+    }
+
     // Scope
     public function scopeByStatus($query, $status)
     {
